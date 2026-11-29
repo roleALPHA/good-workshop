@@ -1,6 +1,6 @@
 ---
 title: Tarifs et facturation
-description: Les deux modèles de facturation du Cloud, le moyen de paiement, le changement de formule, la résiliation et la signification des états d'un espace de travail.
+description: Les deux modèles de facturation du Cloud, la suite après l'essai, le changement de formule, la résiliation et la signification des états d'un espace de travail.
 sidebar:
   order: 3
 ---
@@ -48,17 +48,24 @@ facturés.
 Un changement s'applique à partir du 1er du mois suivant. D'ici là, il est indiqué « À partir
 du mois prochain : … » ; le mois en cours reste facturé selon le modèle actuel.
 
-## Le moyen de paiement
+## Continuer après l'essai
 
-Le paiement se fait par carte, prélevée par le prestataire de paiement. Tu saisis les données
-de ta carte sur la page de celui-ci ; GoodWorkshop ne les voit ni ne les enregistre jamais.
+Pour que l'espace de travail continue après la période d'essai, un admin confirme la formule
+payante. Tu n'enregistres pour cela aucune donnée de paiement : chaque facture se règle
+séparément, par virement ou en ligne.
 
-1. Sous **Moyen de paiement**, clique sur **Ajouter un moyen de paiement** (ou plus tard
-   **Changer de moyen de paiement**).
-2. Saisis ta carte sur la page du prestataire de paiement.
-3. Tu reviens à la facturation. Il y est indiqué « Un moyen de paiement est enregistré. »
+1. Sous **Après l’essai**, clique sur **Continuer avec la formule payante**.
+2. Il est alors indiqué « Formule payante confirmée le … », et l'avis sur la période d'essai
+   sous l'en-tête disparaît.
 
-Juste en dessous, tu peux utiliser un [bon](/fr/cloud/vouchers/).
+Tu peux confirmer à tout moment pendant la période d'essai ; la facturation ne commence de toute
+façon qu'à sa fin. Confirmer après reste possible : un espace de travail en lecture seule
+uniquement parce que l'essai est terminé repasse aussitôt en **Actif**. Tant que ce n'est pas
+confirmé, il est indiqué « Pas encore confirmé. », et nous te le rappelons par e-mail quatre
+jours et un jour avant la fin.
+
+Juste en dessous, tu peux utiliser un [bon](/fr/cloud/vouchers/). Un bon de 100 % sans limite
+de durée remplace la confirmation.
 
 ## Les coordonnées de facturation
 
@@ -67,22 +74,22 @@ Sous **Coordonnées de facturation** figurent le **Nom de l’entreprise**, l'ad
 avis de paiement. Tu enregistres les modifications avec **Enregistrer** ; GoodWorkshop vérifie
 un numéro de TVA dans le registre européen VIES.
 
-La facturation est mensuelle, à terme échu, avec un prélèvement au plus tôt deux jours après la
-facture. Plus de détails dans [Factures](/fr/cloud/invoices/).
+La facturation est mensuelle, à terme échu. Chaque facture est payable sous 14 jours, par
+virement ou en ligne via **Payer maintenant**. Plus de détails dans [Factures](/fr/cloud/invoices/).
 
 ## Les états d'un espace de travail
 
 Sous **Facturation**, le statut est indiqué ; sous l'en-tête, tout le monde voit un message
 correspondant.
 
-| Statut                 | Message sous l'en-tête                             | Ce que cela signifie                                                                                                                   | Pour la suite                                                                                                                                   |
-| ---------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Essai jusqu’au …**   | « Essai : encore … jours. »                        | Tout fonctionne, gratuitement.                                                                                                         | À la fin, avec un moyen de paiement, **Actif**, sans passer par **Lecture seule**.                                                              |
-| **Actif**              | aucun                                              | Tout fonctionne.                                                                                                                       | –                                                                                                                                               |
-| **Lecture seule**      | « lecture et export possibles, modification non. » | La période d'essai s'est terminée sans moyen de paiement, ou une facture n'a pas pu être prélevée même après les nouvelles tentatives. | Après la période d'essai : enregistrer un moyen de paiement. En cas de facture impayée : régler le paiement, tu reçois un rappel avec un délai. |
-| bloqué                 | « … bloqué en raison d'une facture impayée. »      | Aucun paiement n'est arrivé dans les 14 jours suivant le rappel de paiement. L'export reste possible.                                  | Dès que le paiement arrive, tout reprend de lui-même.                                                                                           |
-| **En pause**           | « Le contenu peut être lu mais pas modifié. »      | Nous avons suspendu l'espace de travail.                                                                                               | Écris au [Support](/fr/troubleshooting/support/).                                                                                               |
-| **Sera supprimé le …** | « … sera supprimé le … »                           | Suppression demandée ou contrat terminé. Lecture et export possibles jusqu'à cette date.                                               | D'ici là, **Annuler la suppression** l'arrête, même après une résiliation.                                                                      |
+| Statut                              | Message sous l'en-tête                             | Ce que cela signifie                                                                                         | Pour la suite                                                                                                                                                                                        |
+| ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Essai jusqu’au …**                | « Essai : encore … jours. »                        | Tout fonctionne, gratuitement.                                                                               | À la fin, **Actif** si la formule payante est confirmée ou si un bon de 100 % sans limite de durée s'applique, sinon **Lecture seule**.                                                              |
+| **Actif**                           | aucun                                              | Tout fonctionne.                                                                                             | –                                                                                                                                                                                                    |
+| **Lecture seule**                   | « lecture et export possibles, modification non. » | La période d'essai s'est terminée sans confirmation, ou une facture est en retard depuis plus d'une semaine. | Après la période d'essai : cliquer sur **Continuer avec la formule payante**. En cas de facture en retard : la payer via **Payer maintenant** ou par virement ; tu reçois une relance avec un délai. |
+| **Bloqué pour une facture impayée** | « … bloqué en raison d'une facture impayée. »      | Aucun paiement n'est arrivé dans les 14 jours suivant la relance. L'export reste possible.                   | Dès que le paiement arrive, tout reprend de lui-même.                                                                                                                                                |
+| **En pause**                        | « Le contenu peut être lu mais pas modifié. »      | Nous avons suspendu l'espace de travail.                                                                     | Écris au [Support](/fr/troubleshooting/support/).                                                                                                                                                    |
+| **Sera supprimé le …**              | « … sera supprimé le … »                           | Suppression demandée ou contrat terminé. Lecture et export possibles jusqu'à cette date.                     | D'ici là, **Annuler la suppression** l'arrête, même après une résiliation.                                                                                                                           |
 
 :::tip
 Même en lecture seule, bloqué ou avant la suppression, tu peux

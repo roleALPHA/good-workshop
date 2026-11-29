@@ -39,7 +39,7 @@ Wie du selbst installierst, steht unter [Installation](/de/self-hosting/installa
 ## Was nur die Cloud hat
 
 - **Abrechnung.** Unter **Verwaltung** → **Abrechnung** siehst du als Admin Plan, Verbrauch,
-  Zahlungsmethode, Rechnungen und Gutscheine.
+  die Fortsetzung nach der Testphase, Rechnungen und Gutscheine.
 - **Discover.** Eine kuratierte Sammlung fertiger Workshop-Abläufe und Bausteine, die du in
   einem Schritt in deine Workshops übernimmst.
 - **Support.** Im Kontomenü öffnet **Support** ein Formular, das direkt bei uns ein Ticket
@@ -55,7 +55,7 @@ in beiden Fassungen gleich.
 
 1. **Registrieren.** Du legst einen Workspace an und testest 14 Tage kostenlos.
    → [Registrieren und Testphase](/de/cloud/sign-up/)
-2. **Zahlungsmethode hinterlegen.** Vor dem Ende der Testphase, damit du ohne Pause
+2. **Kostenpflichtig fortsetzen bestätigen.** Vor dem Ende der Testphase, damit du ohne Pause
    weiterarbeitest. → [Preise und Abrechnung](/de/cloud/pricing-and-billing/)
 3. **Monatlich abrechnen.** Am Monatsende wird abgerechnet, die Rechnung liegt unter
    **Abrechnung**. → [Rechnungen](/de/cloud/invoices/)

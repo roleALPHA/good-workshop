@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { describeBillingAdapters } from '@gw/billing-conformance'
-import { fakeAdapters, fakeWebhookSignature } from '../adapters/fake'
+import { fakeAdapters } from '../adapters/fake'
 import type { BillingCustomer } from '../ports'
 
 /**
@@ -17,8 +17,7 @@ import type { BillingCustomer } from '../ports'
  * private build uses. A path that works only there is a path that breaks there.
  */
 
-const WEBHOOK_BODY = JSON.stringify({ id: 'evt_1', type: 'ignored' })
-const { adapters } = fakeAdapters()
+const { adapters, setInvoiceState } = fakeAdapters()
 let issued = 0
 
 describeBillingAdapters({
@@ -39,9 +38,6 @@ describeBillingAdapters({
     locale: 'de',
     ...overrides,
   }),
-  webhook: {
-    body: WEBHOOK_BODY,
-    signature: fakeWebhookSignature(WEBHOOK_BODY),
-    expect: { id: 'evt_1', type: 'ignored' },
-  },
+  settle: async (invoiceId) => setInvoiceState(invoiceId, 'paid'),
+  cancel: async (invoiceId) => setInvoiceState(invoiceId, 'cancelled'),
 })

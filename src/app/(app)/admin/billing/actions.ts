@@ -1,8 +1,6 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { adapters, paymentsConfigured } from '@gw/billing-adapters'
-import { authConfig } from '@/server/auth/config'
 import { currentActor, fail, toResult, type ActionResult } from '@/server/actions/context'
 import { rateLimiter } from '@/server/auth/ratelimit'
 import { checkVatId } from '@/cloud/tax/vies'
@@ -10,9 +8,9 @@ import { redeemVoucher, type ActiveVoucher } from '@/cloud/workspace/voucher'
 import {
   cancelWorkspaceDeletion,
   changePlan,
+  confirmPaidPlan,
   requestCancellation,
   requestWorkspaceDeletion,
-  startPaymentSetup,
   updateBillingDetails,
   withdrawCancellation,
 } from '@/cloud/workspace/account'
@@ -59,19 +57,12 @@ export async function updateBillingDetailsAction(
   })
 }
 
-export async function startPaymentSetupAction(): Promise<ActionResult<{ url: string } | null>> {
-  // Payments alone, not `configured`: storing a card needs the payment provider
-  // and nothing else. The web container deliberately has no accounting key, and
-  // asking the wider flag here turned that into "payments are not set up" on a
-  // page whose payment key was right there.
-  if (!paymentsConfigured) return { ok: true, data: null }
-  return run(async (actor) => ({
-    url: await startPaymentSetup(
-      actor,
-      adapters,
-      new URL('/admin/billing', authConfig.appUrl).toString(),
-    ),
-  }))
+/** The admin's yes to the paid plan after the trial. Paid by invoice: nothing to set up. */
+export async function confirmPaidPlanAction(): Promise<ActionResult<null>> {
+  return run(async (actor) => {
+    await confirmPaidPlan(actor)
+    return null
+  })
 }
 
 export async function redeemVoucherAction(code: string): Promise<ActionResult<ActiveVoucher>> {

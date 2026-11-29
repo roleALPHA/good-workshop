@@ -49,7 +49,7 @@ export async function invoicePeriods(db: Db, adapters: BillingAdapters, options:
         [period.tenant_id, customerRef],
       )
 
-      const collectedAfter = new Date(options.now.getTime() + options.collectAfterDays * DAY)
+      const dueOn = new Date(options.now.getTime() + options.paymentTermDays * DAY)
       const invoice =
         (await adapters.invoicing.findInvoice(period.invoice_ref)) ??
         (await adapters.invoicing.issueInvoice({
@@ -74,7 +74,7 @@ export async function invoicePeriods(db: Db, adapters: BillingAdapters, options:
             country: period.tax_country,
             rate: period.tax_rate === null ? undefined : Number(period.tax_rate),
           } as never,
-          collectedAfter,
+          dueOn,
           locale,
         }))
 
@@ -93,16 +93,16 @@ export async function invoicePeriods(db: Db, adapters: BillingAdapters, options:
       await db.query(
         `update billing_period
             set status = 'invoiced', invoice_id = $2, invoice_number = $3, invoice_url = $4,
-                gross_cents = $5, invoiced_at = $6, charge_after = $7, updated_at = now()
+                gross_cents = $5, invoiced_at = $6, due_on = $7, updated_at = now()
           where id = $1 and status = 'computed'`,
         [
           period.id,
           invoice.id,
           invoice.number,
-          invoice.url,
+          invoice.payUrl,
           invoice.grossCents,
           options.now,
-          collectedAfter,
+          dueOn,
         ],
       )
     } catch (error) {

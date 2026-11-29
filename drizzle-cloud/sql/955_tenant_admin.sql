@@ -84,7 +84,15 @@ begin
 end;
 $$;
 
-create or replace function app.cloud_set_payment_customer(p_customer_ref text)
+-- Continuing in the paid plan after the trial: the admin's confirmation, which
+-- is what a payment method used to stand for. Paid by invoice, so there is
+-- nothing to set up -- but a workspace is not billed without somebody having
+-- said yes to it, and who did and when is recorded.
+--
+-- A workspace that went read-only only because its trial ran out unconfirmed
+-- opens again at once: there is nothing left to wait for. One closed over an
+-- unpaid invoice (dunned_at is set) stays closed; the payment opens that one.
+create or replace function app.cloud_confirm_paid_plan()
 returns void
 language plpgsql
 security definer
@@ -92,8 +100,15 @@ set search_path = pg_catalog, public
 as $$
 declare tenant uuid := app.cloud_assert_tenant_admin();
 begin
-  update billing_account set payment_customer_ref = p_customer_ref, updated_at = now()
-   where tenant_id = tenant and payment_customer_ref is null;
+  update billing_account
+     set paid_plan_confirmed_at = now(), paid_plan_confirmed_by = app.current_member(),
+         updated_at = now()
+   where tenant_id = tenant and paid_plan_confirmed_at is null;
+
+  update tenant_lifecycle
+     set state = 'active', updated_at = now()
+   where tenant_id = tenant and state = 'read_only' and dunned_at is null
+     and trial_ends_at is not null and trial_ends_at <= now();
 end;
 $$;
 
@@ -227,7 +242,7 @@ begin
   foreach f in array array[
     'app.cloud_change_plan(text)',
     'app.cloud_update_billing_details(text, text, text, text, text, text, text, jsonb)',
-    'app.cloud_set_payment_customer(text)',
+    'app.cloud_confirm_paid_plan()',
     'app.cloud_request_own_deletion(integer)',
     'app.cloud_cancel_own_deletion()',
     'app.cloud_request_own_cancellation()',

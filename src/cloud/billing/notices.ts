@@ -41,9 +41,7 @@ export function noticeMail(notice: Notice, locale: Locale): Mail {
   const day = (date: Date) => date.toISOString().slice(0, 10)
   const params: Record<string, string | number> = { link }
   if (notice.kind === 'trial_ending') params.days = notice.daysLeft
-  if (notice.kind === 'payment_failed') {
-    params.retry = notice.retryAt ? day(notice.retryAt) : 'none'
-  }
+  if (notice.kind === 'payment_reminder') params.dueOn = day(notice.dueOn)
   if (notice.kind === 'contract_ended') params.until = day(notice.exportUntil)
   if (notice.kind === 'dunning') params.blockOn = day(notice.blockOn)
   if (notice.kind === 'price_change') {

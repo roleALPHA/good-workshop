@@ -66,7 +66,7 @@ export const cloudEdition: Edition = {
     const result = await withTenantOnly(tenantId, (tx) =>
       tx.execute(sql`
         select l.state, l.trial_ends_at, l.delete_after,
-               (b.payment_method_ready or app.voucher_free_for_good(l.tenant_id)) as carried
+               (b.paid_plan_confirmed_at is not null or app.voucher_free_for_good(l.tenant_id)) as carried
           from tenant_lifecycle l left join billing_account b using (tenant_id)
       `),
     )

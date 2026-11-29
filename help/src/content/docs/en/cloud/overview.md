@@ -39,7 +39,7 @@ How to install it yourself is described under [Installation](/en/self-hosting/in
 ## What only the cloud has
 
 - **Billing.** Under **Administration** → **Billing**, as an admin you see the plan, usage,
-  payment method, invoices and vouchers.
+  continuing after the trial, invoices and vouchers.
 - **Discover.** A curated collection of ready-made workshop designs and building blocks that you
   adopt into your workshops in one step.
 - **Support.** In the account menu, **Support** opens a form that creates a ticket directly with
@@ -55,7 +55,7 @@ same in both editions.
 
 1. **Register.** You create a workspace and try it free for 14 days.
    → [Sign-up and trial](/en/cloud/sign-up/)
-2. **Add a payment method.** Before the trial ends, so you can keep working without a break.
+2. **Confirm the paid plan.** Before the trial ends, so you can keep working without a break.
    → [Pricing and billing](/en/cloud/pricing-and-billing/)
 3. **Monthly billing.** Billing happens at the end of the month, and the invoice is under
    **Billing**. → [Invoices](/en/cloud/invoices/)

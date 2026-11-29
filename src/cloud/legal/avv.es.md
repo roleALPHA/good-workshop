@@ -1,6 +1,6 @@
 # Acuerdo de encargo del tratamiento
 
-Versión: 22 de septiembre de 2026
+Versión: 28 de noviembre de 2026
 
 > Solo la versión alemana de este acuerdo es jurídicamente vinculante. Esta traducción se ofrece para facilitar la comprensión.
 
@@ -35,9 +35,9 @@ El responsable consiente el recurso a los siguientes subencargados:
 - netcup GmbH, Alemania — alojamiento en centros de datos en la UE
 - Microsoft Ireland Operations Ltd., Irlanda — envío de correo electrónico
 - Odoo S.A., Bélgica — contabilidad y facturación
-- Stripe Payments Europe Ltd., Irlanda — tramitación de pagos
+- Stripe Payments Europe Ltd., Irlanda — tramitación de pagos cuando se paga a través del portal de clientes
 
-Odoo y Stripe reciben únicamente lo que exigen una factura y su cobro: empresa, dirección de facturación, número de IVA, correo de facturación y las cantidades facturadas. No reciben contenidos de los talleres ni los nombres de los miembros del responsable.
+Odoo recibe únicamente lo que exigen una factura y su pago: empresa, dirección de facturación, número de IVA, correo de facturación y las cantidades facturadas. Stripe recibe únicamente lo que exige un pago en línea: número de factura, importe y los datos que la persona que paga introduce en el formulario de pago. Ni Odoo ni Stripe reciben contenidos de los talleres ni los nombres de los miembros del responsable.
 
 El encargado informa de los cambios previstos con al menos 30 días de antelación; el responsable puede oponerse por causa justificada.
 

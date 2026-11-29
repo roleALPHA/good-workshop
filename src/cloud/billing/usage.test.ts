@@ -10,7 +10,8 @@ import {
   monthDays,
   monthKey,
   netCents,
-  nextAttempt,
+  OVERDUE_LOCK_DAYS,
+  PAYMENT_TERM_DAYS,
   previousMonth,
   viennaDay,
   type Interval,
@@ -170,11 +171,11 @@ describe('amounts and references', () => {
     )
   })
 
-  it('retries a failed charge after three and seven days, then gives up', () => {
-    const now = at('2026-04-02T10:00:00Z')
-    expect(nextAttempt(1, now)).toEqual(at('2026-04-05T10:00:00Z'))
-    expect(nextAttempt(2, now)).toEqual(at('2026-04-09T10:00:00Z'))
-    expect(nextAttempt(3, now)).toBeNull()
+  it('gives fourteen days to pay, and a week past that before the workspace locks', () => {
+    // AGB § 5.2 and § 5.4 state both spans to the customer; they are part of
+    // what was promised, not tuning knobs.
+    expect(PAYMENT_TERM_DAYS).toBe(14)
+    expect(OVERDUE_LOCK_DAYS).toBe(7)
   })
 
   it('names the day the access may be blocked, two weeks after the reminder', () => {

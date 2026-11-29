@@ -1,6 +1,6 @@
 ---
 title: Pricing and billing
-description: The cloud's two billing models, payment method, changing plans, cancellation and what a workspace's states mean.
+description: The cloud's two billing models, continuing after the trial, changing plans, cancellation and what a workspace's states mean.
 sidebar:
   order: 3
 ---
@@ -44,16 +44,21 @@ Trial days and workshops created during the trial aren't charged.
 A switch applies from the first of the next month. Until then it says “From next month: …”; the
 current month still runs on the previous model.
 
-## The payment method
+## Continue after the trial
 
-Payment is by card, collected by the payment provider. You enter your card details on the
-provider's page; GoodWorkshop never sees or stores them.
+For the workspace to keep running after the trial, an admin confirms the paid plan. You don't
+store any payment details for this: you pay each invoice on its own, by bank transfer or online.
 
-1. Under **Payment method**, click **Add payment method** (or later **Change payment method**).
-2. Enter your card on the payment provider's page.
-3. You come back to billing. There it says “A payment method is on file.”
+1. Under **After the trial**, click **Continue with the paid plan**.
+2. It then says “Paid plan confirmed on …”, and the trial notice below the header disappears.
 
-Directly below, you redeem a [voucher](/en/cloud/vouchers/).
+You can confirm at any time during the trial; billing still only starts at its end. Confirming
+afterwards works too: a workspace that is read-only only because the trial ended becomes
+**Active** again at once. Until it's confirmed, it says “Not confirmed yet.”, and we remind you
+by e-mail four days and one day before the end.
+
+Directly below, you redeem a [voucher](/en/cloud/vouchers/). An unlimited 100% voucher replaces
+the confirmation.
 
 ## The billing details
 
@@ -61,21 +66,21 @@ Under **Billing details** are the **Company name**, address, **VAT number** and 
 **Billing e-mail**, to which invoices and payment notices are sent. You save changes with
 **Save**; GoodWorkshop checks a VAT number in the EU's VIES register.
 
-Billing is monthly in arrears, collected two days after the invoice at the earliest. More under
-[Invoices](/en/cloud/invoices/).
+Billing is monthly in arrears. Each invoice is payable within 14 days, by bank transfer or online
+via **Pay now**. More under [Invoices](/en/cloud/invoices/).
 
 ## A workspace's states
 
 The status is shown under **Billing**; below the header, everyone sees a notice about it.
 
-| Status                   | Notice below the header                          | What it means                                                                                         | What happens next                                                                                                           |
-| ------------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Trial until …**        | “Trial: … days left.”                            | Everything works, free of charge.                                                                     | At the end, **Active** with a payment method, **Read-only** without one.                                                    |
-| **Active**               | none                                             | Everything works.                                                                                     | –                                                                                                                           |
-| **Read-only**            | “reading and exporting work, changing does not.” | The trial ended without a payment method, or an invoice couldn't be collected even after the retries. | After the trial: add a payment method. With an unpaid invoice: sort out the payment; you'll get a reminder with a deadline. |
-| blocked                  | “… blocked over an unpaid invoice.”              | No payment arrived within 14 days of the payment reminder. Exporting still works.                     | As soon as the payment arrives, everything continues by itself.                                                             |
-| **Paused**               | “Content can be read but not changed.”           | We have put the workspace on hold.                                                                    | Write to [Support](/en/troubleshooting/support/).                                                                           |
-| **Will be deleted on …** | “… will be deleted on ….”                        | Deletion requested or contract ended. Reading and exporting work until that date.                     | Until then **Take back deletion** stops it, after a cancellation too.                                                       |
+| Status                             | Notice below the header                          | What it means                                                                      | What happens next                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Trial until …**                  | “Trial: … days left.”                            | Everything works, free of charge.                                                  | At the end, **Active** if the paid plan is confirmed or an unlimited 100% voucher applies, otherwise **Read-only**.                                                        |
+| **Active**                         | none                                             | Everything works.                                                                  | –                                                                                                                                                                          |
+| **Read-only**                      | “reading and exporting work, changing does not.” | The trial ended without a confirmation, or an invoice is more than a week overdue. | After the trial: click **Continue with the paid plan**. With an overdue invoice: pay it via **Pay now** or by bank transfer; you'll get an overdue notice with a deadline. |
+| **Blocked over an unpaid invoice** | “… blocked over an unpaid invoice.”              | No payment arrived within 14 days of the overdue notice. Exporting still works.    | As soon as the payment arrives, everything continues by itself.                                                                                                            |
+| **Paused**                         | “Content can be read but not changed.”           | We have put the workspace on hold.                                                 | Write to [Support](/en/troubleshooting/support/).                                                                                                                          |
+| **Will be deleted on …**           | “… will be deleted on ….”                        | Deletion requested or contract ended. Reading and exporting work until that date.  | Until then **Take back deletion** stops it, after a cancellation too.                                                                                                      |
 
 :::tip
 Even when read-only, blocked or about to be deleted, you can

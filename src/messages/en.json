@@ -92,12 +92,13 @@
     },
     "billing": {
       "title": "Billing",
-      "intro": "Plan, billing details, payment method and invoices of this workspace.",
+      "intro": "Plan, billing details, continuing after the trial and invoices of this workspace.",
       "status": {
         "label": "Status",
         "trial": "Trial until {date}",
         "active": "Active",
         "read_only": "Read-only",
+        "payment_blocked": "Blocked over an unpaid invoice",
         "paused": "Paused",
         "deleting": "Will be deleted on {date}"
       },
@@ -134,13 +135,12 @@
           "pending": "VAT check pending"
         }
       },
-      "payment": {
-        "title": "Payment method",
-        "ready": "A payment method is on file.",
-        "missing": "No payment method yet. After the trial, a workspace without one is read-only.",
-        "add": "Add payment method",
-        "change": "Change payment method",
-        "unavailable": "Payments are not set up on this installation yet."
+      "continue": {
+        "title": "After the trial",
+        "missing": "Not confirmed yet. Without a confirmation, the workspace is read-only after the trial: reading and exporting work, changing does not.",
+        "confirm": "Continue with the paid plan",
+        "confirmed": "Paid plan confirmed on {date}.",
+        "howToPay": "Billed monthly by invoice, payable within 14 days by bank transfer or online through the link next to the invoice."
       },
       "invoices": {
         "title": "Invoices",
@@ -152,11 +152,12 @@
         "state": {
           "computed": "being prepared",
           "held": "under review",
-          "invoiced": "issued",
-          "charging": "being collected",
-          "paid": "paid",
-          "failed": "payment failed"
+          "invoiced": "open",
+          "overdue": "overdue",
+          "paid": "paid"
         },
+        "pay": "Pay now",
+        "due": "due {date}",
         "download": "Download invoice",
         "notYet": "Document to follow"
       },
@@ -743,15 +744,15 @@
     "billing": {
       "trial_ending": {
         "subject": "Your GoodWorkshop trial ends soon",
-        "body": "Hello,\n\nyour free trial ends in {days, plural, one {one day} other {# days}}. To keep working afterwards, add a payment method:\n{link}\n\nWithout one, everything stays readable and exportable but can no longer be changed."
+        "body": "Hello,\n\nyour free trial ends in {days, plural, one {one day} other {# days}}. To keep working afterwards, confirm the paid plan:\n{link}\n\nWithout a confirmation, everything stays readable and exportable but can no longer be changed."
       },
-      "payment_failed": {
-        "subject": "GoodWorkshop payment failed",
-        "body": "Hello,\n\nwe could not collect the invoice amount. {retry, select, none {We will not try again.} other {We will try again on {retry}.}}\n\nPlease check your payment method:\n{link}"
+      "payment_reminder": {
+        "subject": "Payment reminder for GoodWorkshop",
+        "body": "Hello,\n\nthe GoodWorkshop invoice was due on {dueOn}, and we have not seen a payment yet. If it crossed with your transfer, all is well.\n\nOtherwise you can view and pay it here:\n{link}"
       },
       "dunning": {
-        "subject": "Payment reminder for GoodWorkshop",
-        "body": "Hello,\n\nwe have not been able to collect the outstanding invoice. Please settle it by {blockOn}.\n\nIf no payment arrives by then, we will block access to the workspace on {blockOn}. Your content stays; you can still read and export it.\n\nPlease check your payment method:\n{link}"
+        "subject": "Overdue notice for GoodWorkshop",
+        "body": "Hello,\n\nthe GoodWorkshop invoice is still unpaid. Please settle it by {blockOn}.\n\nIf no payment arrives by then, we will block access to the workspace on {blockOn}. Your content stays; you can still read and export it.\n\nTo the invoice and payment:\n{link}"
       },
       "payment_blocked": {
         "subject": "Your access to GoodWorkshop is blocked",
@@ -768,11 +769,11 @@
       "readOnly": {
         "trial_ended": {
           "subject": "Your workspace is now read-only",
-          "body": "Hello,\n\nyour trial has ended. Your workshops stay readable and exportable. Add a payment method to continue working:\n{link}"
+          "body": "Hello,\n\nyour trial has ended. Your workshops stay readable and exportable. Confirm the paid plan to continue working:\n{link}"
         },
-        "payment_failed": {
+        "payment_overdue": {
           "subject": "Your workspace is read-only",
-          "body": "Hello,\n\nwe could not collect an invoice even after several attempts, so your workspace is read-only; reading and exporting still work. Please settle the payment:\n{link}"
+          "body": "Hello,\n\nan invoice has been overdue for more than a week, so your workspace is read-only; reading and exporting still work. As soon as the payment arrives, it opens again by itself:\n{link}"
         }
       },
       "priceChange": {
@@ -1361,8 +1362,8 @@
       "attention": "Open",
       "created": "Created",
       "held": "{count} under review",
-      "failed": "{count} payment failed",
-      "noPayment": "no payment method"
+      "overdue": "{count} invoice overdue",
+      "notConfirmed": "not confirmed"
     },
     "state": {
       "trial": "Trial",
@@ -1382,7 +1383,7 @@
       "deleteAfter": "Deletion on",
       "plan": "Model",
       "country": "Country · VAT",
-      "payment": "Payment method",
+      "paidPlan": "Paid plan confirmed",
       "yes": "yes",
       "no": "no",
       "periods": "Billing periods",

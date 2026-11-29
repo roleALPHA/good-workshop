@@ -21,8 +21,8 @@ create or replace function app.op_tenants(p_tenant uuid default null)
 returns table (
   id uuid, name text, status text, state text, trial_ends_at timestamptz, delete_after timestamptz,
   created_at timestamptz, company_name text, country text, vat_status text, plan text, next_plan text,
-  payment_method_ready boolean, billing_email text, members integer, workshops integer,
-  held_periods integer, failed_periods integer
+  paid_plan_confirmed boolean, billing_email text, members integer, workshops integer,
+  held_periods integer, overdue_periods integer
 )
 language sql
 security definer
@@ -30,12 +30,12 @@ set search_path = pg_catalog, public
 stable
 as $$
   select t.id, t.name, t.status, l.state, l.trial_ends_at, l.delete_after, t.created_at,
-         b.company_name, b.country, b.vat_status, b.plan, b.next_plan, b.payment_method_ready,
+         b.company_name, b.country, b.vat_status, b.plan, b.next_plan, b.paid_plan_confirmed_at is not null,
          b.billing_email::text,
          (select count(*)::int from member m where m.tenant_id = t.id and m.status = 'active'),
          (select count(*)::int from workshop w where w.tenant_id = t.id and w.deleted_at is null),
          (select count(*)::int from billing_period p where p.tenant_id = t.id and p.status = 'held'),
-         (select count(*)::int from billing_period p where p.tenant_id = t.id and p.status = 'failed')
+         (select count(*)::int from billing_period p where p.tenant_id = t.id and p.status = 'overdue')
     from tenant t
     join tenant_lifecycle l on l.tenant_id = t.id
     left join billing_account b on b.tenant_id = t.id
@@ -46,7 +46,7 @@ $$;
 create or replace function app.op_periods(p_tenant uuid)
 returns table (
   id uuid, month date, plan text, quantity numeric, net_cents integer, gross_cents integer,
-  tax_kind text, status text, hold_reason text, invoice_number text, attempts integer,
+  tax_kind text, status text, hold_reason text, invoice_number text, due_on timestamptz,
   last_error text, updated_at timestamptz
 )
 language sql
@@ -55,7 +55,7 @@ set search_path = pg_catalog, public
 stable
 as $$
   select id, month, plan, quantity, net_cents, gross_cents, tax_kind, status, hold_reason,
-         invoice_number, attempts, last_error, updated_at
+         invoice_number, due_on, last_error, updated_at
     from billing_period where tenant_id = p_tenant order by month desc;
 $$;
 
@@ -135,8 +135,8 @@ $$;
 --
 -- The normal case runs without anybody deciding anything -- a workspace two
 -- weeks overdue is blocked, one that pays is reopened. This is the exception
--- for the cases where somebody has to be able to decide: a card that expired
--- while its owner was away, a customer in the middle of running a workshop.
+-- for the cases where somebody has to be able to decide: a transfer that is on
+-- its way, a customer in the middle of running a workshop.
 --
 -- It moves the ACCESS, never the debt. The period stays open and invoiced;
 -- writing an invoice off is a bookkeeping decision and belongs in the

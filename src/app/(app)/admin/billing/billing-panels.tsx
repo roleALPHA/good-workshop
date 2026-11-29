@@ -11,8 +11,8 @@ import {
   requestCancellationAction,
   withdrawCancellationAction,
   changePlanAction,
+  confirmPaidPlanAction,
   requestWorkspaceDeletionAction,
-  startPaymentSetupAction,
   updateBillingDetailsAction,
 } from './actions'
 
@@ -144,36 +144,48 @@ export function DetailsPanel({ overview }: { overview: BillingOverview }) {
 }
 
 /**
- * The payment method, and whatever goes with it -- the voucher form, which the
- * page hands in, so that a code is entered where the card is.
+ * Continuing after the trial, and whatever goes with it -- the voucher form,
+ * which the page hands in, so that a code is entered where the paid plan is
+ * confirmed.
+ *
+ * Paid by invoice, so there is no payment method to set up: the confirmation
+ * is the whole step, and without it the workspace turns read-only when the
+ * trial ends.
  */
-export function PaymentPanel({ ready, children }: { ready: boolean; children?: React.ReactNode }) {
-  const t = useTranslations('admin.billing.payment')
-  const [unavailable, setUnavailable] = useState(false)
+export function ContinuePanel({
+  confirmedAt,
+  children,
+}: {
+  confirmedAt: string | null
+  children?: React.ReactNode
+}) {
+  const t = useTranslations('admin.billing.continue')
+  const format = useFormatter()
   const { error, pending, act } = useAction()
 
   return (
-    <section className={card} aria-labelledby="billing-payment">
-      <h2 id="billing-payment" className="text-[17px] font-medium">
+    <section className={card} aria-labelledby="billing-continue">
+      <h2 id="billing-continue" className="text-[17px] font-medium">
         {t('title')}
       </h2>
-      <p className="mt-1 text-[14px]">{ready ? t('ready') : t('missing')}</p>
-      <button
-        type="button"
-        className={`${primary} mt-3`}
-        disabled={pending}
-        onClick={() =>
-          act(async () => {
-            const result = await startPaymentSetupAction()
-            if (result.ok && result.data) window.location.assign(result.data.url)
-            else if (result.ok) setUnavailable(true)
-            return result
-          })
-        }
-      >
-        {ready ? t('change') : t('add')}
-      </button>
-      {unavailable && <p className="mt-2 text-[14px] text-[var(--warn-fg)]">{t('unavailable')}</p>}
+      {confirmedAt ? (
+        <p className="mt-1 text-[14px]">
+          {t('confirmed', { date: format.dateTime(new Date(confirmedAt), { dateStyle: 'long' }) })}
+        </p>
+      ) : (
+        <>
+          <p className="mt-1 text-[14px]">{t('missing')}</p>
+          <button
+            type="button"
+            className={`${primary} mt-3`}
+            disabled={pending}
+            onClick={() => act(() => confirmPaidPlanAction())}
+          >
+            {t('confirm')}
+          </button>
+        </>
+      )}
+      <p className="mt-2 text-[14px] text-[var(--fg-muted)]">{t('howToPay')}</p>
       <Alert message={error} />
       {children}
     </section>
@@ -201,12 +213,32 @@ export function InvoicesPanel({ invoices }: { invoices: BillingOverview['invoice
             >
               <span className="min-w-20 font-medium">{invoice.month}</span>
               <span>{euro(invoice.grossCents ?? invoice.netCents)}</span>
-              <span className="text-[var(--fg-muted)]">
+              <span
+                className={
+                  invoice.status === 'overdue' ? 'text-[var(--warn-fg)]' : 'text-[var(--fg-muted)]'
+                }
+              >
                 {t(`state.${invoice.status as 'paid'}`)}
+                {invoice.dueOn &&
+                  invoice.payUrl &&
+                  ` · ${t('due', { date: format.dateTime(new Date(invoice.dueOn), { dateStyle: 'medium' }) })}`}
               </span>
-              {/* Our own route, not a link into the accounting system: that
-                  one opens for nobody but us, and a portal link with a token in
-                  it works for anybody who gets hold of it. */}
+              {/* The accounting system's portal page for this invoice, where it
+                  is paid -- by card or transfer, whatever is set up there. Only
+                  admins see this page, and the token in the link opens this one
+                  invoice and nothing else. */}
+              {invoice.payUrl && (
+                <a
+                  href={invoice.payUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${primary} px-3 py-1 text-[14px]`}
+                >
+                  {t('pay')}
+                </a>
+              )}
+              {/* The document through our own route: it is kept here, so a
+                  customer can still download it once the portal link is gone. */}
               {invoice.downloadable ? (
                 <a
                   href={`/admin/billing/rechnung/${invoice.month}`}

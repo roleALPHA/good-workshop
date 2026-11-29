@@ -4,7 +4,7 @@ import { uuidv7 } from 'uuidv7'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { fakeAdapters } from './adapters/fake'
 import { billingFixture, type BillingSetup } from './fixture'
-import { DUNNING_GRACE_DAYS } from './usage'
+import { DUNNING_GRACE_DAYS, OVERDUE_LOCK_DAYS } from './usage'
 import { runBilling } from './run'
 import type { Notice, RunOptions } from './context'
 import { syncPlanPrices } from './plan-prices'
@@ -12,14 +12,14 @@ import { announceTermsChange, pendingAnnouncements } from './announcements'
 import { sweepExpired } from './retention'
 import { closeMonth } from './periods'
 import { invoicePeriods, storeInvoiceDocuments } from './invoicing'
-import { chargeDue, dunningTransitions, processPaymentEvents } from './collecting'
+import { dunningTransitions, syncPayments } from './collecting'
 import { recheckPendingVat, trialTransitions } from './lifecycle'
 import type { BillingAdapters } from './ports'
 
 /**
- * The billing run against a cloud database, with in-memory accounting and
- * payments: what gets counted, what gets invoiced, what gets collected -- and
- * that none of it happens twice.
+ * The billing run against a cloud database, with in-memory accounting: what
+ * gets counted, what gets invoiced, what the accounting system says was paid
+ * -- and that none of it happens twice.
  */
 
 const ops = new pg.Client({ connectionString: process.env.OPS_DATABASE_URL })
@@ -36,7 +36,7 @@ const options = (overrides: Partial<RunOptions> = {}): RunOptions => ({
   now: APRIL_2,
   mode: 'live',
   maxInvoiceCents: 100_000,
-  collectAfterDays: 2,
+  paymentTermDays: 14,
   notify: async (notice) => {
     notices.push(notice)
   },
@@ -56,9 +56,7 @@ beforeAll(async () => {
   await ops.connect()
   // Periods of tenants from earlier runs of this file would be picked up by the
   // steps below, which work across all tenants -- as they should.
-  await ops.query(
-    `delete from billing_period where status in ('computed', 'invoiced', 'failed', 'charging')`,
-  )
+  await ops.query(`delete from billing_period where status in ('computed', 'invoiced', 'overdue')`)
 })
 
 beforeEach(() => {
@@ -275,22 +273,29 @@ describe('invoicing and collecting', () => {
     return id
   }
 
-  /**
-   * A tenant whose invoice has failed for good: three attempts gone, read-only,
-   * and the reminder sent. The state the dunning ladder starts its last step in.
-   */
-  async function failedForGood() {
-    const id = await computed({ paymentReady: true })
-    const fake = fakeAdapters({ chargeOutcome: 'failed' })
-    await invoicePeriods(ops, fake.adapters, options())
+  const DAY = 86_400_000
+  /** Invoiced on 2 April, so due on the 16th. */
+  const DUE = new Date(APRIL_2.getTime() + 14 * DAY)
+  const afterDue = (days: number) => new Date(DUE.getTime() + days * DAY)
 
-    let now = new Date(APRIL_2.getTime() + 3 * 86_400_000)
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      await chargeDue(ops, fake.adapters, options({ now }))
-      const current = await period(id)
-      if (current.charge_after) now = new Date(current.charge_after.getTime() + 1000)
-    }
-    return id
+  /** A tenant whose March invoice is out, and the fake that issued it. */
+  async function invoiced(setup: BillingSetup = {}) {
+    const id = await computed({ paidPlanConfirmed: true, ...setup })
+    const fake = fakeAdapters()
+    await invoicePeriods(ops, fake.adapters, options())
+    return { id, fake, invoiceId: (await period(id)).invoice_id as string }
+  }
+
+  /**
+   * A tenant whose invoice went unpaid: reminded on the due date, read-only a
+   * week later, and the reminder § 5.4 asks for sent. The state the dunning
+   * ladder starts its last step in.
+   */
+  async function overdueForGood() {
+    const { id, fake, invoiceId } = await invoiced()
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(1) }))
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(OVERDUE_LOCK_DAYS + 1) }))
+    return { id, fake, invoiceId }
   }
 
   const state = async (tenantId: string) =>
@@ -321,35 +326,37 @@ describe('invoicing and collecting', () => {
     return rows[0].id as string
   }
 
-  it('issues one invoice, waits for the pre-notification, then collects and books the payment', async () => {
-    const id = await computed({ paymentReady: true })
+  it('issues one invoice with a due date, and marks it paid once accounting says so', async () => {
+    const id = await computed({ paidPlanConfirmed: true })
     const fake = fakeAdapters()
 
     // The run works across every tenant; what is asserted is this tenant's share.
     await invoicePeriods(ops, fake.adapters, options())
     const first = await period(id)
     await invoicePeriods(ops, fake.adapters, options())
-    const invoiced = await period(id)
-    expect(invoiced).toMatchObject({
+    const issued = await period(id)
+    expect(issued).toMatchObject({
       status: 'invoiced',
       gross_cents: 600,
       invoice_id: first.invoice_id,
+      // Fourteen days net, as the terms say and the invoice states.
+      due_on: new Date(APRIL_2.getTime() + 14 * 86_400_000),
     })
-    const mine = (key: string) => key.startsWith(invoiced.invoice_ref)
+    // Where the admin pays it: the portal page, kept with the period so the
+    // web container never needs a key to the accounting system.
+    expect(issued.invoice_url).toBe(fake.invoices.get(issued.invoice_ref)?.payUrl)
 
-    await chargeDue(ops, fake.adapters, options())
-    expect(fake.charges.filter((c) => mine(c.idempotencyKey))).toHaveLength(0)
+    // Nobody has paid yet, and it is not due: nothing happens, nobody is told.
+    await syncPayments(ops, fake.adapters, options())
+    expect(await period(id)).toMatchObject({ status: 'invoiced', paid_at: null })
 
-    const later = { now: new Date(APRIL_2.getTime() + 3 * 86_400_000) }
-    await chargeDue(ops, fake.adapters, options(later))
-    await chargeDue(ops, fake.adapters, options(later))
-    expect(fake.charges.filter((c) => mine(c.idempotencyKey))).toEqual([
-      expect.objectContaining({ amountCents: 600, idempotencyKey: `${invoiced.invoice_ref}-1` }),
-    ])
-    expect(await period(id)).toMatchObject({ status: 'paid' })
-    expect(fake.payments.filter((p) => p.invoiceId === invoiced.invoice_id)).toEqual([
-      expect.objectContaining({ amountCents: 600 }),
-    ])
+    const paidAt = new Date('2026-04-09T10:00:00Z')
+    fake.setInvoiceState(issued.invoice_id, 'paid', paidAt)
+    await syncPayments(ops, fake.adapters, options({ now: new Date('2026-04-09T12:00:00Z') }))
+    await syncPayments(ops, fake.adapters, options({ now: new Date('2026-04-09T12:10:00Z') }))
+    expect(await period(id)).toMatchObject({ status: 'paid', paid_at: paidAt })
+    const email = `billing-${id.slice(0, 8)}@example.test`
+    expect(notices.filter((n) => n.to === email)).toEqual([])
   })
 
   it('names the plan on the line, so accounting knows which product it is', async () => {
@@ -372,7 +379,7 @@ describe('invoicing and collecting', () => {
       ref,
       lines: [{ description: 'earlier run', quantity: 1, unitNetCents: 500, plan: 'per_user' }],
       tax: { kind: 'domestic', country: 'AT', rate: 0.2 },
-      collectedAfter: APRIL_2,
+      dueOn: APRIL_2,
       locale: 'de',
     })
     await invoicePeriods(ops, fake.adapters, options())
@@ -413,7 +420,7 @@ describe('invoicing and collecting', () => {
   })
 
   it('does nothing outside when it is a dry run', async () => {
-    const id = await computed({ paymentReady: true })
+    const id = await computed({ paidPlanConfirmed: true })
     const fake = fakeAdapters()
     await invoicePeriods(ops, fake.adapters, options({ mode: 'dry_run' }))
     expect(fake.invoices.size).toBe(0)
@@ -439,40 +446,67 @@ describe('invoicing and collecting', () => {
     expect(await period(id)).toMatchObject({ status: 'held', hold_reason: 'invoice_mismatch' })
   })
 
-  it('retries a declined charge after three and seven days, then makes the tenant read-only', async () => {
-    const id = await computed({ paymentReady: true })
-    const fake = fakeAdapters({ chargeOutcome: 'failed' })
-    await invoicePeriods(ops, fake.adapters, options())
-
-    let now = new Date(APRIL_2.getTime() + 3 * 86_400_000)
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      await chargeDue(ops, fake.adapters, options({ now }))
-      const current = await period(id)
-      expect(current.attempts).toBe(attempt)
-      if (current.charge_after) now = new Date(current.charge_after.getTime() + 1000)
-    }
-
-    const current = await period(id)
-    expect(current).toMatchObject({ status: 'failed', charge_after: null })
-    expect(
-      fake.charges
-        .filter((c) => c.idempotencyKey.startsWith(current.invoice_ref))
-        .map((c) => c.idempotencyKey.slice(-2)),
-    ).toEqual(['-1', '-2', '-3'])
-    const { rows } = await ops.query('select state from tenant_lifecycle where tenant_id = $1', [
-      id,
-    ])
-    expect(rows[0].state).toBe('read_only')
+  it('reminds on the due date, and a week later makes the tenant read-only with the reminder', async () => {
+    const { id, fake } = await invoiced()
     const email = `billing-${id.slice(0, 8)}@example.test`
-    expect(notices.filter((n) => n.to === email).map((n) => n.kind)).toEqual([
-      'payment_failed',
-      'payment_failed',
-      'payment_failed',
+    const mine = () => notices.filter((n) => n.to === email).map((n) => n.kind)
+
+    // The day before it is due: an open invoice is no reason to write.
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(-1) }))
+    expect(await period(id)).toMatchObject({ status: 'invoiced' })
+    expect(mine()).toEqual([])
+
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(1) }))
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(2) }))
+    expect(await period(id)).toMatchObject({ status: 'overdue' })
+    expect(await state(id)).toBe('active')
+    expect(mine()).toEqual(['payment_reminder'])
+
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(OVERDUE_LOCK_DAYS + 1) }))
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(OVERDUE_LOCK_DAYS + 2) }))
+    expect(await state(id)).toBe('read_only')
+    expect(mine()).toEqual([
+      'payment_reminder',
       'read_only',
       // The reminder § 5.4 wants before the access may be blocked, with the
       // date it would happen on.
       'dunning',
     ])
+    expect(notices).toContainEqual(
+      expect.objectContaining({ to: email, kind: 'payment_reminder', dueOn: DUE }),
+    )
+  })
+
+  it('reminds and locks nobody while the accounting system cannot be asked', async () => {
+    // An invoice paid yesterday must not cost a customer their workspace
+    // because Odoo was down when the run came past.
+    const { id, fake } = await invoiced()
+    const down: BillingAdapters = {
+      invoicing: {
+        ...fake.adapters.invoicing,
+        invoiceStatus: async () => {
+          throw new Error('accounting is down')
+        },
+      },
+    }
+    await syncPayments(ops, down, options({ now: afterDue(OVERDUE_LOCK_DAYS + 3) }))
+    expect(await period(id)).toMatchObject({ status: 'invoiced' })
+    expect(await state(id)).toBe('active')
+    const email = `billing-${id.slice(0, 8)}@example.test`
+    expect(notices.filter((n) => n.to === email)).toEqual([])
+  })
+
+  it('holds an invoice cancelled in accounting, and no longer keeps the workspace closed for it', async () => {
+    const { id, fake, invoiceId } = await overdueForGood()
+    expect(await state(id)).toBe('read_only')
+
+    notices = []
+    fake.setInvoiceState(invoiceId, 'cancelled')
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(OVERDUE_LOCK_DAYS + 2) }))
+
+    expect(await period(id)).toMatchObject({ status: 'held', hold_reason: 'invoice_cancelled' })
+    expect(await state(id)).toBe('active')
+    expect(notices.map((n) => n.kind)).toContain('unblocked')
   })
 
   /**
@@ -485,7 +519,7 @@ describe('invoicing and collecting', () => {
    * product closes.
    */
   it('blocks the access once the reminder has gone unanswered, and never the export', async () => {
-    const id = await failedForGood()
+    const id = (await overdueForGood()).id
 
     // A day before the deadline: nothing yet, or the reminder was no reminder.
     await dunningTransitions(ops, options({ now: await dayAfterDunning(id, -1) }))
@@ -510,26 +544,23 @@ describe('invoicing and collecting', () => {
   })
 
   it('reopens by itself when the money arrives, with nobody deciding anything', async () => {
-    const id = await failedForGood()
+    const { id, fake, invoiceId } = await overdueForGood()
     const blockedAt = await dayAfterDunning(id, 1)
     await dunningTransitions(ops, options({ now: blockedAt }))
     expect(await state(id)).toBe('payment_blocked')
 
     notices = []
-    const fake = fakeAdapters()
-    // The customer sorts the card out, so the next run has something to collect
-    // again -- a failed period with its retry date reached.
-    await ops.query(
-      `update billing_period set charge_after = $2 where tenant_id = $1 and status = 'failed'`,
-      [id, blockedAt],
-    )
-    await chargeDue(
+    // Paid at last, by transfer or through the portal: the run only sees that
+    // accounting now calls the invoice paid.
+    fake.setInvoiceState(invoiceId, 'paid')
+    await syncPayments(
       ops,
       fake.adapters,
       options({ now: new Date(blockedAt.getTime() + 86_400_000) }),
     )
 
     expect(await state(id)).toBe('active')
+    expect(await period(id)).toMatchObject({ status: 'paid' })
     expect(notices.map((n) => n.kind)).toContain('unblocked')
     const { rows } = await ops.query(
       'select dunned_at, grace_until from tenant_lifecycle where tenant_id = $1',
@@ -539,14 +570,14 @@ describe('invoicing and collecting', () => {
   })
 
   it('steps over a tenant an operator has given grace, and picks up where it stood', async () => {
-    const id = await failedForGood()
+    const { id, fake } = await overdueForGood()
     const operator = await anOperator()
 
     await ops.query('select app.op_grant_grace($1, $2, $3, $4)', [
       operator,
       id,
       7,
-      'Karte abgelaufen, Kunde im Urlaub',
+      'Überweisung unterwegs, Kunde im Urlaub',
     ])
     expect(await state(id)).toBe('active')
 
@@ -556,15 +587,20 @@ describe('invoicing and collecting', () => {
 
     // The grace does not settle the debt -- the period is still owed.
     const owed = await period(id)
-    expect(owed.status).toBe('failed')
+    expect(owed.status).toBe('overdue')
 
-    // Once it runs out, the ladder carries on from where it stood: the reminder
-    // was sent, so the next step is the block and not another reminder.
+    // Once it runs out, the ladder carries on from where it stood: the invoice
+    // is still open, so the workspace closes again -- and the reminder was
+    // sent, so the next step is the block and not another reminder.
     const afterGrace = await dayAfterDunning(id, 9)
-    await ops.query(
-      `update tenant_lifecycle set state = 'read_only', grace_until = $2 where tenant_id = $1`,
-      [id, new Date(afterGrace.getTime() - 86_400_000)],
-    )
+    await ops.query(`update tenant_lifecycle set grace_until = $2 where tenant_id = $1`, [
+      id,
+      new Date(afterGrace.getTime() - 86_400_000),
+    ])
+    notices = []
+    await syncPayments(ops, fake.adapters, options({ now: afterGrace }))
+    expect(await state(id)).toBe('read_only')
+    expect(notices.map((n) => n.kind)).not.toContain('dunning')
     await dunningTransitions(ops, options({ now: afterGrace }))
     expect(await state(id)).toBe('payment_blocked')
 
@@ -584,7 +620,7 @@ describe('invoicing and collecting', () => {
    * worker drives.
    */
   it('takes the step when the whole run goes past, not only when it is called', async () => {
-    const id = await failedForGood()
+    const id = (await overdueForGood()).id
     const now = await dayAfterDunning(id, 1)
 
     await runBilling(
@@ -605,12 +641,8 @@ describe('invoicing and collecting', () => {
   it('locks the tenant even when the notice cannot be sent', async () => {
     // The worker could not send mail at all -- it runs as the operations role
     // and the notice read a tenant's settings from the application database --
-    // and a throwing notice undid the work before it: chargeDue's catch wrote
-    // the status back to 'invoiced', nobody was locked, and the console, which
-    // counts periods in 'failed', showed nothing at all. A notice is a side
-    // effect; what was already written is the truth.
-    const id = await computed({ paymentReady: true })
-    const fake = fakeAdapters({ chargeOutcome: 'failed' })
+    // and a throwing notice undid the work before it, so nobody was locked. A
+    // notice is a side effect; what was already written is the truth.
     const mute = (overrides: Partial<RunOptions> = {}) =>
       options({
         notify: async () => {
@@ -618,20 +650,11 @@ describe('invoicing and collecting', () => {
         },
         ...overrides,
       })
-    await invoicePeriods(ops, fake.adapters, mute())
-
-    let now = new Date(APRIL_2.getTime() + 3 * 86_400_000)
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      await chargeDue(ops, fake.adapters, mute({ now }))
-      const current = await period(id)
-      expect(current).toMatchObject({ status: 'failed', attempts: attempt })
-      if (current.charge_after) now = new Date(current.charge_after.getTime() + 1000)
-    }
-
-    const { rows } = await ops.query('select state from tenant_lifecycle where tenant_id = $1', [
-      id,
-    ])
-    expect(rows[0].state).toBe('read_only')
+    const { id, fake } = await invoiced()
+    await syncPayments(ops, fake.adapters, mute({ now: afterDue(1) }))
+    expect(await period(id)).toMatchObject({ status: 'overdue' })
+    await syncPayments(ops, fake.adapters, mute({ now: afterDue(OVERDUE_LOCK_DAYS + 1) }))
+    expect(await state(id)).toBe('read_only')
   })
 
   it('ends a trial even when the notice cannot be sent', async () => {
@@ -652,37 +675,14 @@ describe('invoicing and collecting', () => {
     expect(rows[0].state).toBe('read_only')
   })
 
-  it('finishes a charge that was still processing when the provider reports it', async () => {
-    const id = await computed({ paymentReady: true })
-    const fake = fakeAdapters({ chargeOutcome: 'processing' })
-    await invoicePeriods(ops, fake.adapters, options())
-    await chargeDue(
-      ops,
-      fake.adapters,
-      options({ now: new Date(APRIL_2.getTime() + 3 * 86_400_000) }),
-    )
-    const charging = await period(id)
-    expect(charging.status).toBe('charging')
-
-    const eventId = `evt-${randomUUID()}`
-    await ops.query(`select app.cloud_record_payment_event($1, 'payment_succeeded', $2)`, [
-      eventId,
-      {
-        id: eventId,
-        type: 'payment_succeeded',
-        paymentRef: charging.payment_ref,
-        amountCents: 600,
-      },
-    ])
-    // Stored twice, processed once.
-    await ops.query(`select app.cloud_record_payment_event($1, 'payment_succeeded', '{}'::jsonb)`, [
-      eventId,
-    ])
-    await processPaymentEvents(ops, fake.adapters, options())
-    await processPaymentEvents(ops, fake.adapters, options())
-
+  it('counts an invoice paid before it was due as paid, and reminds nobody', async () => {
+    const { id, fake, invoiceId } = await invoiced()
+    fake.setInvoiceState(invoiceId, 'paid')
+    await syncPayments(ops, fake.adapters, options({ now: afterDue(OVERDUE_LOCK_DAYS + 3) }))
     expect(await period(id)).toMatchObject({ status: 'paid' })
-    expect(fake.payments.filter((p) => p.paymentRef === charging.payment_ref)).toHaveLength(1)
+    expect(await state(id)).toBe('active')
+    const email = `billing-${id.slice(0, 8)}@example.test`
+    expect(notices.filter((n) => n.to === email)).toEqual([])
   })
 })
 
@@ -712,12 +712,12 @@ describe('the trial', () => {
     ])
   })
 
-  it('ends read-only without a payment method, and active with one', async () => {
+  it('ends read-only without a confirmation, and active with one', async () => {
     const without = await tenant({ state: 'trial', trialEndsAt: '2026-04-01T00:00:00Z' })
     const withMethod = await tenant({
       state: 'trial',
       trialEndsAt: '2026-04-01T00:00:00Z',
-      paymentReady: true,
+      paidPlanConfirmed: true,
     })
     await trialTransitions(ops, options())
     const { rows } = await ops.query(
@@ -733,7 +733,7 @@ describe('the trial', () => {
     )
   })
 
-  it('ends active without a card when a voucher makes the workspace free for good', async () => {
+  it('ends active without a confirmation when a voucher makes the workspace free for good', async () => {
     const free = await tenant({ state: 'trial', trialEndsAt: '2026-04-01T00:00:00Z' })
     const forAWhile = await tenant({ state: 'trial', trialEndsAt: '2026-04-01T00:00:00Z' })
     const halfOff = await tenant({ state: 'trial', trialEndsAt: '2026-04-01T00:00:00Z' })
@@ -751,8 +751,8 @@ describe('the trial', () => {
       'select tenant_id, state from tenant_lifecycle where tenant_id = any($1::uuid[])',
       [[free, forAWhile, halfOff]],
     )
-    // Only the one with nothing ever to charge: the others owe money one day,
-    // and then a card has to be there.
+    // Only the one with nothing ever to invoice: the others owe money one day,
+    // and somebody has to have said yes to that.
     expect(Object.fromEntries(rows.map((r) => [r.tenant_id, r.state]))).toEqual({
       [free]: 'active',
       [forAWhile]: 'read_only',
@@ -771,65 +771,54 @@ describe('the trial', () => {
     expect(notices.filter((n) => n.to === email)).toEqual([])
   })
 
-  it('is unlocked by adding a payment method, which also counts as evidence of the country', async () => {
-    const id = await tenant({
-      state: 'read_only',
-      trialEndsAt: '2026-03-01T00:00:00Z',
-    })
-    const eventId = `evt-${randomUUID()}`
-    await ops.query(`select app.cloud_record_payment_event($1, 'payment_method_ready', $2)`, [
-      eventId,
-      {
-        id: eventId,
-        type: 'payment_method_ready',
-        tenantId: id,
-        customerRef: 'cus-new',
-        country: 'AT',
-      },
-    ])
-    await processPaymentEvents(ops, fakeAdapters().adapters, options())
+  /** Confirms the paid plan the way the billing page does: as the tenant's admin. */
+  async function confirmAsAdmin(tenantId: string) {
+    await ops.query('begin')
+    await ops.query(`select set_config('app.tenant_id', $1, true)`, [tenantId])
+    await ops.query(`select set_config('app.is_tenant_admin', 'true', true)`)
+    await ops.query('select app.cloud_confirm_paid_plan()')
+    await ops.query('commit')
+  }
+
+  it('is unlocked by confirming the paid plan, which is recorded', async () => {
+    const id = await tenant({ state: 'read_only', trialEndsAt: '2026-03-01T00:00:00Z' })
+    await confirmAsAdmin(id)
 
     const { rows } = await ops.query(
-      `select l.state, b.payment_method_ready, b.payment_customer_ref,
-              (select array_agg(kind order by kind) from tax_evidence e where e.tenant_id = l.tenant_id) as evidence
+      `select l.state, b.paid_plan_confirmed_at is not null as confirmed
          from tenant_lifecycle l join billing_account b using (tenant_id) where l.tenant_id = $1`,
       [id],
     )
-    expect(rows[0]).toEqual({
-      state: 'active',
-      payment_method_ready: true,
-      payment_customer_ref: 'cus-new',
-      evidence: ['billing_address', 'payment_method'],
-    })
+    expect(rows[0]).toEqual({ state: 'active', confirmed: true })
+
+    // Ends active now, without a reminder: there is nothing left to remind of.
+    const trial = await tenant({ state: 'trial', trialEndsAt: '2026-04-05T08:00:00Z' })
+    await confirmAsAdmin(trial)
+    await trialTransitions(ops, options())
+    const email = `billing-${trial.slice(0, 8)}@example.test`
+    expect(notices.filter((n) => n.to === email)).toEqual([])
   })
 
-  it('counts as a payment method while the webhook is still being stored', async () => {
-    // That there is a payment method is not a decision the run makes -- it is
-    // what the provider just said. While only the run wrote it down, somebody
-    // who had just paid came back to a page saying they had no payment method,
-    // for as long as ten minutes, and tried again. Which is what happened.
-    const id = await tenant({ state: 'trial', trialEndsAt: '2026-05-01T00:00:00Z' })
-    const eventId = `evt-${randomUUID()}`
-    await ops.query(`select app.cloud_record_payment_event($1, 'payment_method_ready', $2)`, [
-      eventId,
-      { id: eventId, type: 'payment_method_ready', tenantId: id, customerRef: 'cus-at-once' },
-    ])
+  it('leaves a workspace closed over an unpaid invoice closed, confirmation or not', async () => {
+    // Read-only for want of a confirmation and read-only for want of a payment
+    // are two different debts; confirming settles only the first.
+    const id = await tenant({ state: 'read_only', trialEndsAt: '2026-01-15T00:00:00Z' })
+    await ops.query(`update tenant_lifecycle set dunned_at = now() where tenant_id = $1`, [id])
+    await confirmAsAdmin(id)
+    expect(
+      (await ops.query('select state from tenant_lifecycle where tenant_id = $1', [id])).rows[0]
+        .state,
+    ).toBe('read_only')
+  })
 
-    // Deliberately without processPaymentEvents: this is what the web
-    // container's page reads in the seconds after the browser comes back.
-    const { rows } = await ops.query(
-      `select b.payment_method_ready, b.payment_customer_ref,
-              (select processed_at is null from payment_event where id = $2) as still_the_run_s
-         from billing_account b where b.tenant_id = $1`,
-      [id, eventId],
+  it('is refused to anybody who is not the workspace admin', async () => {
+    const id = await tenant({ state: 'trial', trialEndsAt: '2026-05-01T00:00:00Z' })
+    await ops.query('begin')
+    await ops.query(`select set_config('app.tenant_id', $1, true)`, [id])
+    await expect(ops.query('select app.cloud_confirm_paid_plan()')).rejects.toThrow(
+      /tenant admin only/,
     )
-    expect(rows[0]).toEqual({
-      payment_method_ready: true,
-      payment_customer_ref: 'cus-at-once',
-      // The rest of the event -- the country as evidence, unlocking a workspace
-      // that was locked for want of one -- stays with the run.
-      still_the_run_s: true,
-    })
+    await ops.query('rollback')
   })
 })
 
@@ -1159,23 +1148,22 @@ describe('the turn of the month', () => {
     expect(await periodOf(late, MARCH)).toMatchObject({ quantity: '0.00', status: 'void' })
   })
 
-  it('invoices and collects once however often the run passes over the same month', async () => {
-    const id = await tenant({ plan: 'per_user', paymentReady: true })
+  it('invoices once and books the payment once however often the run passes over the same month', async () => {
+    const id = await tenant({ plan: 'per_user', paidPlanConfirmed: true })
     await interval(id, '2026-01-01T00:00:00Z', null)
     const fake = fakeAdapters()
 
-    const collecting = options({ now: new Date(APRIL_2.getTime() + 3 * 86_400_000) })
     for (let pass = 0; pass < 3; pass++) {
       await closeMonth(ops, MARCH, options())
       await invoicePeriods(ops, fake.adapters, options())
-      await chargeDue(ops, fake.adapters, collecting)
+      const mine = await periodOf(id, MARCH)
+      if (mine.invoice_id) fake.setInvoiceState(mine.invoice_id, 'paid')
+      await syncPayments(ops, fake.adapters, options())
     }
 
     const mine = await periodOf(id, MARCH)
     expect([...fake.invoices.keys()].filter((ref) => ref === mine.invoice_ref)).toHaveLength(1)
-    expect(
-      fake.charges.filter((charge) => charge.idempotencyKey.includes(mine.invoice_ref)),
-    ).toHaveLength(1)
+    expect(mine).toMatchObject({ status: 'paid' })
   })
 })
 

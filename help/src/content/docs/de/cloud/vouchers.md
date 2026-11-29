@@ -15,10 +15,10 @@ bekommst du von uns, etwa aus einer Aktion.
 
 ## Einen Gutschein einlösen
 
-Der Code wird dort eingegeben, wo auch die Zahlungsmethode steht.
+Der Code wird im Abschnitt **Nach der Testphase** eingegeben.
 
 1. Öffne oben rechts das Kontomenü und wähle unter **Verwaltung** den Eintrag **Abrechnung**.
-2. Trag unter **Zahlungsmethode** im Feld **Gutscheincode** deinen Code ein. Groß- und
+2. Trag unter **Nach der Testphase** im Feld **Gutscheincode** deinen Code ein. Groß- und
    Kleinschreibung spielen keine Rolle.
 3. Klick auf **Einlösen**.
 
@@ -36,11 +36,11 @@ Die Prozentzahl und die Laufzeit hängen vom jeweiligen Gutschein ab. Sie werden
 festgehalten und ändern sich danach nicht mehr.
 
 :::tip
-Nur ein unbefristeter Gutschein über 100 % ersetzt die Zahlungsmethode: Dann gibt es nie etwas
-abzubuchen, die Testphase geht ohne Karte in **Aktiv** über, und der Hinweis zur Testphase
-verschwindet. Jeder andere Gutschein ersetzt sie nicht – auch einer über 100 % für drei Monate
-nicht. Hinterleg dann vor dem Ende der Testphase eine Zahlungsmethode, sonst wird der Workspace
-schreibgeschützt.
+Nur ein unbefristeter Gutschein über 100 % ersetzt die Bestätigung der kostenpflichtigen
+Fortsetzung: Dann gibt es nie etwas zu berechnen, die Testphase geht ohne Bestätigung in
+**Aktiv** über, und der Hinweis zur Testphase verschwindet. Jeder andere Gutschein ersetzt sie
+nicht – auch einer über 100 % für drei Monate nicht. Klick dann vor dem Ende der Testphase auf
+**Kostenpflichtig fortsetzen**, sonst wird der Workspace schreibgeschützt.
 :::
 
 ## Wie die Monate gezählt werden

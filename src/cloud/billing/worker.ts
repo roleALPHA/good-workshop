@@ -7,6 +7,7 @@ import { checkVatId } from '@/cloud/tax/vies'
 import { runBilling } from './run'
 import type { RunOptions } from './context'
 import { sendNotice } from './notices'
+import { PAYMENT_TERM_DAYS } from './usage'
 
 /**
  * The billing worker: one process, one run every few minutes, one run at a time
@@ -52,7 +53,7 @@ async function once() {
         now: new Date(),
         mode,
         maxInvoiceCents: Number(process.env.GW_BILLING_MAX_INVOICE_CENTS ?? 100_000),
-        collectAfterDays: 2,
+        paymentTermDays: PAYMENT_TERM_DAYS,
         notify: (notice) => sendNotice(notice, notice.locale),
         log,
       })

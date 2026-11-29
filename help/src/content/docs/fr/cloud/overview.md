@@ -39,7 +39,7 @@ Pour installer toi-même, consulte [Installation](/fr/self-hosting/installation/
 ## Ce que seul le Cloud propose
 
 - **Facturation.** Sous **Administration** → **Facturation**, en tant qu'admin, tu vois la
-  formule, la consommation, le moyen de paiement, les factures et les bons.
+  formule, la consommation, la suite après l'essai, les factures et les bons.
 - **Discover.** Une collection choisie de déroulés d'atelier prêts à l'emploi et de briques que
   tu reprends en une seule étape dans tes ateliers.
 - **Support.** Dans le menu Compte, **Support** ouvre un formulaire qui crée directement un
@@ -55,7 +55,7 @@ de la même façon dans les deux versions.
 
 1. **S'inscrire.** Tu crées un espace de travail et tu l'essaies gratuitement pendant 14 jours.
    → [Inscription et période d'essai](/fr/cloud/sign-up/)
-2. **Enregistrer un moyen de paiement.** Avant la fin de la période d'essai, pour continuer à
+2. **Confirmer la formule payante.** Avant la fin de la période d'essai, pour continuer à
    travailler sans interruption. → [Tarifs et facturation](/fr/cloud/pricing-and-billing/)
 3. **Facturation mensuelle.** La facturation a lieu en fin de mois, la facture se trouve sous
    **Facturation**. → [Factures](/fr/cloud/invoices/)

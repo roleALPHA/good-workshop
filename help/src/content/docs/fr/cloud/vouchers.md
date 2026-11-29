@@ -15,11 +15,11 @@ reçois un code de bon de notre part, par exemple lors d'une opération promotio
 
 ## Utiliser un bon
 
-Le code se saisit à l'endroit où figure aussi le moyen de paiement.
+Le code se saisit dans la section **Après l’essai**.
 
 1. Ouvre le menu Compte en haut à droite et choisis, sous **Administration**, l'entrée
    **Facturation**.
-2. Sous **Moyen de paiement**, saisis ton code dans le champ **Code de bon**. Les majuscules et
+2. Sous **Après l’essai**, saisis ton code dans le champ **Code de bon**. Les majuscules et
    minuscules n'ont pas d'importance.
 3. Clique sur **Utiliser**.
 
@@ -37,11 +37,11 @@ Le pourcentage et la durée dépendent du bon. Ils sont fixés au moment où tu 
 changent plus ensuite.
 
 :::tip
-Seul un bon de 100 % sans limite de durée remplace le moyen de paiement : il n'y a alors jamais
-rien à prélever, la période d'essai passe en **Actif** sans carte, et l'avis sur la période
-d'essai disparaît. Tout autre bon ne le remplace pas – pas même un bon de 100 % pour trois mois.
-Enregistre alors un moyen de paiement avant la fin de la période d'essai, sinon l'espace de
-travail passe en lecture seule.
+Seul un bon de 100 % sans limite de durée remplace la confirmation de la formule payante : il
+n'y a alors jamais rien à facturer, la période d'essai passe en **Actif** sans confirmation, et
+l'avis sur la période d'essai disparaît. Tout autre bon ne la remplace pas – pas même un bon de
+100 % pour trois mois. Clique alors sur **Continuer avec la formule payante** avant la fin de la
+période d'essai, sinon l'espace de travail passe en lecture seule.
 :::
 
 ## Comment les mois sont comptés

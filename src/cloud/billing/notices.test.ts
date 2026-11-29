@@ -28,11 +28,10 @@ const NOTICES: Record<Notice['kind'], Notice[]> = {
   trial_ending: [{ kind: 'trial_ending', to, locale: 'de', daysLeft: 3 }],
   read_only: [
     { kind: 'read_only', to, locale: 'de', reason: 'trial_ended' },
-    { kind: 'read_only', to, locale: 'de', reason: 'payment_failed' },
+    { kind: 'read_only', to, locale: 'de', reason: 'payment_overdue' },
   ],
-  payment_failed: [
-    { kind: 'payment_failed', to, locale: 'de', retryAt: new Date('2026-04-05T10:00:00Z') },
-    { kind: 'payment_failed', to, locale: 'de', retryAt: null },
+  payment_reminder: [
+    { kind: 'payment_reminder', to, locale: 'de', dueOn: new Date('2026-04-16T00:00:00Z') },
   ],
   contract_ended: [
     { kind: 'contract_ended', to, locale: 'de', exportUntil: new Date('2026-05-02T00:00:00Z') },
@@ -81,11 +80,21 @@ describe('billing mails', () => {
     },
   )
 
-  it('names the day of the next attempt, or says there is none', () => {
-    const [withRetry, withoutRetry] = NOTICES.payment_failed as [Notice, Notice]
-    expect(noticeMail(withRetry, 'de').text).toContain('2026-04-05')
-    expect(noticeMail(withoutRetry, 'de').text).toContain('nicht erneut')
+  it('names the day the invoice was due, and how many days the trial has left', () => {
+    expect(noticeMail(NOTICES.payment_reminder[0]!, 'de').text).toContain('2026-04-16')
     expect(noticeMail(NOTICES.trial_ending[0]!, 'de').text).toContain('3 Tagen')
+  })
+
+  it('asks for a confirmation, not a payment method, before the trial ends', () => {
+    // Nobody keeps a card with us any more: a mail that asked for one would
+    // send the customer looking for a form that does not exist.
+    for (const locale of LOCALES) {
+      for (const notice of [NOTICES.trial_ending[0]!, NOTICES.read_only[0]!]) {
+        expect(noticeMail(notice, locale).text).not.toMatch(
+          /Zahlungsmethode|payment method|método de pago|moyen de paiement/i,
+        )
+      }
+    }
   })
 
   it('names the day the workspace would close, because the reminder is what makes it lawful', () => {
@@ -121,8 +130,7 @@ describe('how the worker sends them', () => {
    * The worker runs as the operations role and has no application database.
    * Reading a tenant's mail settings therefore fails with "DATABASE_URL is not
    * set", every notice is lost, and -- because a throwing notice used to undo
-   * the work that preceded it -- a failed charge looked like an unpaid invoice
-   * and nobody was ever locked. The console had the same fault and was fixed
+   * the work that preceded it -- nobody was ever locked. The console had the same fault and was fixed
    * the same way.
    */
   it('reads the configuration from the environment, never from a tenant', async () => {

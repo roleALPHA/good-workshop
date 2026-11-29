@@ -22,12 +22,13 @@ export type TenantSummary = {
   vatStatus: string | null
   plan: string | null
   nextPlan: string | null
-  paymentMethodReady: boolean
+  /** An admin confirmed the paid plan after the trial. */
+  paidPlanConfirmed: boolean
   billingEmail: string | null
   members: number
   workshops: number
   heldPeriods: number
-  failedPeriods: number
+  overduePeriods: number
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a row of app.op_tenants(), typed by the mapping below
@@ -44,12 +45,12 @@ const summary = (row: Record<string, any>): TenantSummary => ({
   vatStatus: row.vat_status,
   plan: row.plan,
   nextPlan: row.next_plan,
-  paymentMethodReady: Boolean(row.payment_method_ready),
+  paidPlanConfirmed: Boolean(row.paid_plan_confirmed),
   billingEmail: row.billing_email,
   members: row.members,
   workshops: row.workshops,
   heldPeriods: row.held_periods,
-  failedPeriods: row.failed_periods,
+  overduePeriods: row.overdue_periods,
 })
 
 export async function listTenants(db: Db): Promise<TenantSummary[]> {

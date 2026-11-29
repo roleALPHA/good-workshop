@@ -15,10 +15,10 @@ from a promotion.
 
 ## Redeem a voucher
 
-You enter the code where the payment method is.
+You enter the code in the **After the trial** section.
 
 1. Open the account menu at the top right and choose **Billing** under **Administration**.
-2. Under **Payment method**, enter your code in the **Voucher code** field. Upper and lower case
+2. Under **After the trial**, enter your code in the **Voucher code** field. Upper and lower case
    don't matter.
 3. Click **Redeem**.
 
@@ -36,10 +36,11 @@ The percentage and the duration depend on the particular voucher. They're record
 redeem it and don't change afterwards.
 
 :::tip
-Only an unlimited 100% voucher replaces the payment method: there is then never anything to
-charge, the trial turns into **Active** without a card, and the trial notice disappears. Any
-other voucher doesn't replace it – not even a 100% voucher for three months. Add a payment
-method before the trial ends then, otherwise the workspace becomes read-only.
+Only an unlimited 100% voucher replaces confirming the paid plan: there is then never anything
+to charge, the trial turns into **Active** without a confirmation, and the trial notice
+disappears. Any other voucher doesn't replace it – not even a 100% voucher for three months.
+Click **Continue with the paid plan** before the trial ends then, otherwise the workspace
+becomes read-only.
 :::
 
 ## How the months are counted

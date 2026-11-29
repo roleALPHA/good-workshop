@@ -6,7 +6,7 @@ import { discountedNetCents } from './usage'
 import type { RunOptions } from './context'
 import { closeMonth } from './periods'
 import { invoicePeriods } from './invoicing'
-import { chargeDue } from './collecting'
+import { syncPayments } from './collecting'
 
 /**
  * What a redeemed voucher does to the months the run closes: which months it
@@ -34,7 +34,7 @@ const options = (now: Date): RunOptions => ({
   now,
   mode: 'live',
   maxInvoiceCents: 100_000,
-  collectAfterDays: 2,
+  paymentTermDays: 14,
   notify: async () => {},
   log: () => {},
 })
@@ -51,7 +51,7 @@ const periodOf = async (tenantId: string, month: string) =>
 
 /** A paying workspace with one member, active since before March. */
 async function paying(setup: Parameters<typeof tenant>[0] = {}) {
-  const id = await tenant({ paymentReady: true, ...setup })
+  const id = await tenant({ paidPlanConfirmed: true, ...setup })
   await interval(id, '2026-01-20T00:00:00Z', null)
   return id
 }
@@ -104,7 +104,7 @@ describe('a month a voucher discounts', () => {
     expect(await periodOf(id, MARCH)).toMatchObject({ status: 'invoiced' })
   })
 
-  it('that costs nothing is not invoiced and not charged', async () => {
+  it('that costs nothing is not invoiced and not asked about', async () => {
     const id = await paying()
     const { id: voucherId } = await voucher({ percent: 100, durationMonths: 1 })
     await redeem(id, voucherId, MARCH)
@@ -116,9 +116,8 @@ describe('a month a voucher discounts', () => {
 
     const fake = fakeAdapters()
     await invoicePeriods(ops, fake.adapters, options(closing[MARCH]!))
-    await chargeDue(ops, fake.adapters, options(new Date('2026-04-10T08:00:00Z')))
+    await syncPayments(ops, fake.adapters, options(new Date('2026-04-30T08:00:00Z')))
     expect(fake.invoices.has(period.invoice_ref)).toBe(false)
-    expect(fake.charges.filter((c) => c.idempotencyKey.startsWith(period.invoice_ref))).toEqual([])
     expect(await periodOf(id, MARCH)).toMatchObject({ status: 'void' })
   })
 })

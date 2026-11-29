@@ -1,6 +1,6 @@
 # Accord de sous-traitance
 
-Version : 22 septembre 2026
+Version : 28 novembre 2026
 
 > Seule la version allemande de cet accord fait foi. Cette traduction est fournie à titre de compréhension.
 
@@ -35,9 +35,9 @@ Le responsable du traitement consent au recours aux sous-traitants ultérieurs s
 - netcup GmbH, Allemagne — hébergement dans des centres de données situés dans l’UE
 - Microsoft Ireland Operations Ltd., Irlande — envoi de courriels
 - Odoo S.A., Belgique — comptabilité et facturation
-- Stripe Payments Europe Ltd., Irlande — traitement des paiements
+- Stripe Payments Europe Ltd., Irlande — traitement des paiements lors d’un règlement via le portail client
 
-Odoo et Stripe ne reçoivent que ce qu’exigent une facture et son encaissement : raison sociale, adresse de facturation, numéro de TVA, adresse de facturation électronique et les quantités facturées. Ils ne reçoivent ni les contenus des ateliers ni les noms des membres du responsable du traitement.
+Odoo ne reçoit que ce qu’exigent une facture et son paiement : raison sociale, adresse de facturation, numéro de TVA, adresse de facturation électronique et les quantités facturées. Stripe ne reçoit que ce qu’exige un paiement en ligne : numéro de facture, montant et les informations que la personne qui paie saisit elle-même dans le formulaire de paiement. Ni Odoo ni Stripe ne reçoivent les contenus des ateliers ou les noms des membres du responsable du traitement.
 
 Le sous-traitant informe de tout changement envisagé au moins 30 jours à l’avance ; le responsable du traitement peut s’y opposer pour un motif grave.
 

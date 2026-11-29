@@ -27,16 +27,16 @@ const PUBLISHED: Record<LegalDocument, { version: string; sha256: string }> = {
     sha256: 'a2a6034179905f560a927ad463db8e8f90be1a676fde6b91dbe4e265272aadce',
   },
   agb: {
-    version: '2026-09-22',
-    sha256: '6c0cecd3982b69c16cca7bb79f0cbbbb08c493a599819bea36d9b8444041d3eb',
+    version: '2026-11-28',
+    sha256: '6d25aeeec79599a37b89b71477c5c108b16721ef9bce63f01ea215902f9ed976',
   },
   datenschutz: {
-    version: '2026-10-20',
-    sha256: '3f2a65db69345a4f9008d2e709b97e0a30932f155c4fd689926a32141b54869d',
+    version: '2026-11-28',
+    sha256: '39c43f941f4c3ff6534a0f27543259c5bb7b56ea0162fa499375782dde6cb075',
   },
   avv: {
-    version: '2026-09-22',
-    sha256: 'd776975147052f664dc57dfdb55e3d9704b45c038cb1f7b76f8ed02fc2e657c1',
+    version: '2026-11-28',
+    sha256: 'f8db3af1ce8b4a94db80d82c19c6a286bbd2660c7acae1a60f94218df25f5c1f',
   },
 }
 

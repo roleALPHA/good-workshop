@@ -7,10 +7,8 @@ import { redeemVoucherAction } from './actions'
 import { Alert, field, useAction } from './billing-ui'
 
 /**
- * A voucher code, entered where the payment method is.
+ * A voucher code, entered where the paid plan is confirmed.
  *
- * The card itself is typed on the payment provider's page, never here -- so
- * the code sits next to the button that leaves for it rather than inside it.
  * While a voucher runs there is nothing to enter: a workspace has one at a
  * time, and the field would only invite a refusal.
  */

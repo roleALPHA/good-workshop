@@ -92,12 +92,13 @@
     },
     "billing": {
       "title": "Facturación",
-      "intro": "Plan, datos de facturación, método de pago y facturas de este espacio de trabajo.",
+      "intro": "Plan, datos de facturación, continuación tras la prueba y facturas de este espacio de trabajo.",
       "status": {
         "label": "Estado",
         "trial": "Prueba hasta el {date}",
         "active": "Activo",
         "read_only": "Solo lectura",
+        "payment_blocked": "Bloqueado por una factura pendiente",
         "paused": "En pausa",
         "deleting": "Se eliminará el {date}"
       },
@@ -134,13 +135,12 @@
           "pending": "comprobación de IVA pendiente"
         }
       },
-      "payment": {
-        "title": "Método de pago",
-        "ready": "Hay un método de pago registrado.",
-        "missing": "Todavía no hay método de pago. Tras la prueba, un espacio sin método de pago queda en solo lectura.",
-        "add": "Añadir método de pago",
-        "change": "Cambiar método de pago",
-        "unavailable": "Los pagos aún no están configurados en esta instalación."
+      "continue": {
+        "title": "Después de la prueba",
+        "missing": "Aún sin confirmar. Sin confirmación, el espacio queda en solo lectura tras la prueba: se puede leer y exportar, pero no modificar.",
+        "confirm": "Continuar con el plan de pago",
+        "confirmed": "Plan de pago confirmado el {date}.",
+        "howToPay": "Se factura mensualmente; la factura se paga en 14 días por transferencia o en línea mediante el enlace junto a la factura."
       },
       "invoices": {
         "title": "Facturas",
@@ -152,11 +152,12 @@
         "state": {
           "computed": "en preparación",
           "held": "en revisión",
-          "invoiced": "emitida",
-          "charging": "cobrándose",
-          "paid": "pagada",
-          "failed": "pago fallido"
+          "invoiced": "pendiente",
+          "overdue": "vencida",
+          "paid": "pagada"
         },
+        "pay": "Pagar ahora",
+        "due": "vence el {date}",
         "download": "Descargar factura",
         "notYet": "Documento pendiente"
       },
@@ -743,15 +744,15 @@
     "billing": {
       "trial_ending": {
         "subject": "Tu prueba de GoodWorkshop termina pronto",
-        "body": "Hola:\n\ntu prueba gratuita termina en {days, plural, one {un día} many {# días} other {# días}}. Para seguir trabajando después, añade un método de pago:\n{link}\n\nSin él, todo sigue siendo legible y exportable, pero ya no se puede modificar."
+        "body": "Hola:\n\ntu prueba gratuita termina en {days, plural, one {un día} many {# días} other {# días}}. Para seguir trabajando después, confirma el plan de pago:\n{link}\n\nSin confirmación, todo sigue siendo legible y exportable, pero ya no se puede modificar."
       },
-      "payment_failed": {
-        "subject": "Ha fallado el pago de GoodWorkshop",
-        "body": "Hola:\n\nno hemos podido cobrar el importe de la factura. {retry, select, none {No volveremos a intentarlo.} other {Lo volveremos a intentar el {retry}.}}\n\nRevisa tu método de pago:\n{link}"
+      "payment_reminder": {
+        "subject": "Recordatorio de pago de GoodWorkshop",
+        "body": "Hola:\n\nla factura de GoodWorkshop vencía el {dueOn} y aún no hemos visto el pago. Si se ha cruzado con tu transferencia, todo está en orden.\n\nSi no, puedes verla y pagarla aquí:\n{link}"
       },
       "dunning": {
-        "subject": "Recordatorio de pago de GoodWorkshop",
-        "body": "Hola,\n\nno hemos podido cobrar la factura pendiente. Abónala antes del {blockOn}, por favor.\n\nSi no recibimos el pago, el {blockOn} bloquearemos el acceso al espacio de trabajo. Tus contenidos se conservan: podrás seguir leyéndolos y exportándolos.\n\nRevisa tu método de pago:\n{link}"
+        "subject": "Aviso de impago de GoodWorkshop",
+        "body": "Hola:\n\nla factura de GoodWorkshop sigue pendiente. Abónala antes del {blockOn}, por favor.\n\nSi no recibimos el pago, el {blockOn} bloquearemos el acceso al espacio de trabajo. Tus contenidos se conservan: podrás seguir leyéndolos y exportándolos.\n\nA la factura y al pago:\n{link}"
       },
       "payment_blocked": {
         "subject": "Tu acceso a GoodWorkshop está bloqueado",
@@ -768,11 +769,11 @@
       "readOnly": {
         "trial_ended": {
           "subject": "Tu espacio de trabajo ahora es de solo lectura",
-          "body": "Hola:\n\ntu prueba ha terminado. Tus talleres siguen siendo legibles y exportables. Añade un método de pago para seguir trabajando:\n{link}"
+          "body": "Hola:\n\ntu prueba ha terminado. Tus talleres siguen siendo legibles y exportables. Confirma el plan de pago para seguir trabajando:\n{link}"
         },
-        "payment_failed": {
+        "payment_overdue": {
           "subject": "Tu espacio de trabajo es de solo lectura",
-          "body": "Hola:\n\nno hemos podido cobrar una factura tras varios intentos, por lo que tu espacio de trabajo es de solo lectura; leer y exportar sigue funcionando. Regulariza el pago:\n{link}"
+          "body": "Hola:\n\nuna factura lleva más de una semana vencida, por eso tu espacio de trabajo está en solo lectura; se puede seguir leyendo y exportando. En cuanto recibamos el pago, se reabre solo:\n{link}"
         }
       },
       "priceChange": {
@@ -1361,8 +1362,8 @@
       "attention": "Pendiente",
       "created": "Creado",
       "held": "{count} en revisión",
-      "failed": "{count} pago fallido",
-      "noPayment": "sin método de pago"
+      "overdue": "{count} factura vencida",
+      "notConfirmed": "sin confirmar"
     },
     "state": {
       "trial": "Prueba",
@@ -1382,7 +1383,7 @@
       "deleteAfter": "Eliminación el",
       "plan": "Modelo",
       "country": "País · IVA",
-      "payment": "Método de pago",
+      "paidPlan": "Plan de pago confirmado",
       "yes": "sí",
       "no": "no",
       "periods": "Periodos de facturación",

@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-Stand: 20. Oktober 2026
+Stand: 28. November 2026
 
 ## Verantwortlicher
 
@@ -35,7 +35,7 @@ Dazu speichert der Browser angemeldeter Personen die Wahl zwischen hellem und du
 - netcup GmbH, Deutschland – Hosting (Auftragsverarbeiter)
 - Microsoft Ireland Operations Ltd., Irland – E-Mail-Versand über Microsoft 365 (Auftragsverarbeiter)
 - Odoo S.A., Belgien – Buchhaltung und Rechnungsstellung (Auftragsverarbeiter)
-- Stripe Payments Europe Ltd., Irland – Zahlungsabwicklung
+- Stripe Payments Europe Ltd., Irland – Zahlungsabwicklung, wenn eine Rechnung online über das Kundenportal bezahlt wird
 - Europäische Kommission – UID-Prüfung über VIES
 - Steuerberatung und Behörden, soweit gesetzlich vorgeschrieben
 

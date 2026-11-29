@@ -1,6 +1,6 @@
 # Auftragsverarbeitungsvereinbarung
 
-Stand: 22. September 2026
+Stand: 28. November 2026
 
 nach Art. 28 DSGVO zwischen dem Kunden (Verantwortlicher) und roleALPHA GmbH, Aschergasse 34, 1130 Wien (Auftragsverarbeiter). Sie ist Bestandteil des Vertrags über GoodWorkshop Cloud und gilt mit dessen Abschluss.
 
@@ -33,9 +33,9 @@ Der Verantwortliche stimmt dem Einsatz der folgenden Unterauftragsverarbeiter zu
 - netcup GmbH, Deutschland – Hosting in Rechenzentren in der EU
 - Microsoft Ireland Operations Ltd., Irland – E-Mail-Versand
 - Odoo S.A., Belgien – Buchhaltung und Rechnungsstellung
-- Stripe Payments Europe Ltd., Irland – Zahlungsabwicklung
+- Stripe Payments Europe Ltd., Irland – Zahlungsabwicklung bei Zahlung über das Kundenportal
 
-An Odoo und Stripe gehen ausschließlich die Daten, die eine Rechnung und deren Einzug erfordern: Firma, Rechnungsanschrift, UID-Nummer, Rechnungs-E-Mail und die abgerechneten Mengen. Workshop-Inhalte und die Namen der Mitglieder des Verantwortlichen erhalten sie nicht.
+An Odoo gehen ausschließlich die Daten, die eine Rechnung und deren Bezahlung erfordern: Firma, Rechnungsanschrift, UID-Nummer, Rechnungs-E-Mail und die abgerechneten Mengen. Stripe erhält nur, was eine Online-Zahlung erfordert: Rechnungsnummer, Betrag und die Angaben, die die zahlende Person im Bezahlformular selbst einträgt. Workshop-Inhalte und die Namen der Mitglieder des Verantwortlichen erhalten weder Odoo noch Stripe.
 
 Über beabsichtigte Änderungen informiert der Auftragsverarbeiter mindestens 30 Tage vorher; der Verantwortliche kann aus wichtigem Grund widersprechen.
 

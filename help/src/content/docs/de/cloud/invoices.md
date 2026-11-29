@@ -25,14 +25,30 @@ Es gilt der Preis, der zu Beginn des abgerechneten Monats gegolten hat. Eine Pre
 erst später wirksam wird, ändert an einer laufenden Rechnung nichts. Monatsgrenzen sind
 Kalendertage in Wien, wo die Rechnung ausgestellt wird.
 
-Die Rechnung nennt den Tag, an dem der Betrag über deine Zahlungsmethode eingezogen wird.
-Zwischen Rechnung und Einzug liegen mindestens zwei Tage. Die Rechnung ist auf Deutsch, wenn
-der Workspace auf Deutsch registriert wurde, sonst auf Englisch.
+Die Rechnung kommt per Mail an die **Rechnungs-E-Mail** und ist innerhalb von 14 Tagen ab dem
+Rechnungsdatum zu bezahlen; das Fälligkeitsdatum steht auf der Rechnung und unter
+**Abrechnung**. Die Rechnung ist auf Deutsch, wenn der Workspace auf Deutsch registriert wurde,
+sonst auf Englisch.
 
 :::tip
 Ergibt ein Monat null Euro – etwa weil ein Gutschein ihn vollständig abdeckt –, gibt es für ihn
 keine Rechnung.
 :::
+
+## Eine Rechnung bezahlen
+
+Du hast zwei Wege:
+
+- **Per Überweisung** auf das Konto, das auf der Rechnung steht, mit der Rechnungsnummer als
+  Verwendungszweck.
+- **Online:** Klick unter **Rechnungen** neben der offenen Rechnung auf **Jetzt bezahlen**. Es
+  öffnet sich die Zahlungsseite für genau diese Rechnung; dort zahlst du zum Beispiel mit Karte,
+  PayPal oder SEPA-Lastschrift. Die Zahlung wickelt Stripe ab. Eine Lastschrift braucht einige
+  Bankarbeitstage, bis sie als bezahlt gilt.
+
+GoodWorkshop sieht und speichert dabei nie Zahlungsdaten. Etwa zehn Minuten, nachdem die Zahlung
+verbucht ist, steht die Rechnung auf **bezahlt**. Eine Überweisung zählt erst, wenn sie bei uns
+eingegangen und der Rechnung zugeordnet ist.
 
 ## Eine Rechnung herunterladen
 
@@ -50,26 +66,29 @@ Testphase und im ersten Monat danach normal.
 
 ## Was der Status bedeutet
 
-| Status                     | Bedeutung                                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **in Vorbereitung**        | Der Monat ist berechnet, die Rechnung wird gerade ausgestellt.                                                           |
-| **in Prüfung**             | Die Rechnung wartet auf eine Klärung, bevor sie gestellt wird – etwa wenn eine UID-Nummer nicht bestätigt werden konnte. |
-| **gestellt**               | Die Rechnung ist ausgestellt, der Einzug steht bevor.                                                                    |
-| **wird eingezogen**        | Der Betrag wird gerade abgebucht.                                                                                        |
-| **bezahlt**                | Erledigt.                                                                                                                |
-| **Zahlung fehlgeschlagen** | Der Einzug hat nicht geklappt. Wir versuchen es erneut und schreiben dir.                                                |
+| Status              | Bedeutung                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **in Vorbereitung** | Der Monat ist berechnet, die Rechnung wird gerade ausgestellt.                                                           |
+| **in Prüfung**      | Die Rechnung wartet auf eine Klärung, bevor sie gestellt wird – etwa wenn eine UID-Nummer nicht bestätigt werden konnte. |
+| **offen**           | Die Rechnung ist ausgestellt und noch nicht bezahlt. Daneben stehen „fällig am …“ und **Jetzt bezahlen**.                |
+| **überfällig**      | Das Fälligkeitsdatum ist verstrichen, ohne dass die Zahlung eingegangen ist. **Jetzt bezahlen** steht weiterhin daneben. |
+| **bezahlt**         | Erledigt.                                                                                                                |
 
-## Wenn ein Einzug scheitert
+## Wenn eine Rechnung überfällig ist
 
-Wir schreiben dir an die **Rechnungs-E-Mail** und versuchen es nach drei Tagen und dann nach
-weiteren sieben Tagen noch einmal. Prüf in der Zwischenzeit deine Karte, und ändere sie bei
-Bedarf unter **Zahlungsmethode ändern**.
+Ist eine Rechnung am Fälligkeitstag noch nicht bezahlt, steht sie auf **überfällig**, und wir
+schicken eine freundliche Zahlungserinnerung an die **Rechnungs-E-Mail**. Hat sie sich mit deiner
+Zahlung gekreuzt, ist alles in Ordnung.
 
-Klappt auch der letzte Versuch nicht, wird der Workspace schreibgeschützt, und du bekommst eine
-Zahlungserinnerung mit Frist. Geht bis dahin nichts ein, wird der Zugang gesperrt. Deine
-Inhalte bleiben in jedem Fall erhalten und lassen sich exportieren; sobald die Zahlung eingeht,
-geht es von selbst weiter. Die Einzelheiten stehen unter
-[Preise und Abrechnung](/de/cloud/pricing-and-billing/).
+| Wann                                     | Was passiert                                                                     |
+| ---------------------------------------- | -------------------------------------------------------------------------------- |
+| am Fälligkeitstag                        | Die Rechnung wird **überfällig**; du bekommst eine Zahlungserinnerung.           |
+| 7 Tage nach Fälligkeit, noch unbezahlt   | Der Workspace wird **Schreibgeschützt**, und du bekommst eine Mahnung mit Frist. |
+| 14 Tage nach der Mahnung, noch unbezahlt | Der Zugang wird gesperrt. Exportieren geht weiterhin.                            |
+
+Deine Inhalte bleiben in jedem Fall erhalten und lassen sich exportieren. Sobald die Zahlung
+eingeht, geht alles von selbst wieder auf. Eine Rechnung, die wir storniert haben, schuldest du
+nicht mehr. Die Einzelheiten stehen unter [Preise und Abrechnung](/de/cloud/pricing-and-billing/).
 
 ## Rechnungsdaten korrigieren
 

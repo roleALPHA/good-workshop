@@ -7,7 +7,7 @@ import { pendingAnnouncements } from './announcements'
 import { sweepExpired } from './retention'
 import { closeMonth } from './periods'
 import { invoicePeriods, storeInvoiceDocuments } from './invoicing'
-import { chargeDue, dunningTransitions, processPaymentEvents } from './collecting'
+import { dunningTransitions, syncPayments } from './collecting'
 import {
   contractTransitions,
   purgeDeletedTenants,
@@ -17,13 +17,14 @@ import {
 
 /**
  * The billing run: from recorded usage to a paid invoice, in steps that can each
- * be repeated.
+ * be repeated. The customer pays the invoice in the accounting system; the run
+ * only asks whether they did.
  *
  * Every step reads what state a period is in and moves it one state further with
  * an update that names the state it expects, so two workers -- or one worker
  * restarted halfway -- cannot bill a month twice. Towards the outside world the
  * invoice reference is the idempotency key: a repeated run finds the invoice it
- * already issued and the charge it already made.
+ * already issued.
  *
  * Runs as the operations role, across tenants, in the billing worker only.
  *
@@ -52,8 +53,9 @@ export async function runBilling(
     options.log('billing: no adapters in this build, invoicing and payments are off')
     return
   }
-  await processPaymentEvents(db, adapters, options)
   await invoicePeriods(db, adapters, options)
   await storeInvoiceDocuments(db, adapters, options)
-  await chargeDue(db, adapters, options)
+  // Last, so an invoice issued a moment ago is already among those asked about;
+  // it is not due yet, so nothing is reminded of it.
+  await syncPayments(db, adapters, options)
 }

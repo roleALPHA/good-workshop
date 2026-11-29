@@ -25,8 +25,8 @@ export type Db = {
  */
 export type Notice = { to: string; locale: Locale } & (
   | { kind: 'trial_ending'; daysLeft: number }
-  | { kind: 'read_only'; reason: 'trial_ended' | 'payment_failed' }
-  | { kind: 'payment_failed'; retryAt: Date | null }
+  | { kind: 'read_only'; reason: 'trial_ended' | 'payment_overdue' }
+  | { kind: 'payment_reminder'; dueOn: Date }
   | { kind: 'contract_ended'; exportUntil: Date }
   | { kind: 'dunning'; blockOn: Date }
   | { kind: 'payment_blocked' }
@@ -37,12 +37,12 @@ export type Notice = { to: string; locale: Locale } & (
 
 export type RunOptions = {
   now: Date
-  /** dry_run computes and records periods but never calls accounting or payments. */
+  /** dry_run computes and records periods but never calls accounting. */
   mode: 'dry_run' | 'live'
   /** A computed invoice above this net amount is held for an operator. */
   maxInvoiceCents: number
-  /** Days between an invoice going out and the amount being collected. */
-  collectAfterDays: number
+  /** Days between an invoice going out and the day it is due. */
+  paymentTermDays: number
   notify: (notice: Notice) => Promise<void>
   log: (message: string, data?: Record<string, unknown>) => void
 }
@@ -59,8 +59,8 @@ export function localeOf(value: string | null | undefined): Locale {
  *
  * A notice is a side effect; what has just been written is the truth. When the
  * mail fails -- a provider outage, a configuration the worker cannot reach --
- * the run has to carry on, or a tenant that should be locked stays open and a
- * failed charge looks like an invoice nobody ever tried to collect. Which is
+ * the run has to carry on, or a tenant that should be locked stays open and an
+ * overdue invoice looks like one nobody ever reminded anybody of. Which is
  * exactly what happened: the worker could not send at all, the exception
  * unwound the handling around it, and the failure became invisible.
  */

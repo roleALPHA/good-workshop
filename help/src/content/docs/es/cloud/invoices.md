@@ -25,14 +25,29 @@ Se aplica el precio vigente al comienzo del mes facturado. Un cambio de precio q
 vigor más tarde no modifica una factura en curso. Los límites de mes son días naturales en
 Viena, donde se emite la factura.
 
-La factura indica el día en que se cobrará el importe mediante tu método de pago. Entre la
-factura y el cobro hay al menos dos días. La factura está en alemán si el espacio de trabajo
-se registró en alemán; si no, en inglés.
+La factura llega por correo al **Correo de facturación** y se paga en un plazo de 14 días desde
+la fecha de factura; la fecha de vencimiento figura en la factura y en **Facturación**. La
+factura está en alemán si el espacio de trabajo se registró en alemán; si no, en inglés.
 
 :::tip
 Si un mes sale a cero euros (por ejemplo, porque un cupón lo cubre por completo), no hay
 factura para ese mes.
 :::
+
+## Pagar una factura
+
+Hay dos maneras:
+
+- **Por transferencia** a la cuenta que figura en la factura, con el número de factura como
+  concepto.
+- **En línea:** en **Facturas**, haz clic en **Pagar ahora** junto a la factura pendiente. Se
+  abre la página de pago de esa factura, donde pagas, por ejemplo, con tarjeta, PayPal o
+  domiciliación SEPA. Stripe tramita el pago. Una domiciliación tarda unos días hábiles bancarios
+  en contar como pagada.
+
+GoodWorkshop nunca ve ni guarda datos de pago. Unos diez minutos después de que se contabilice
+el pago, la factura aparece como **pagada**. Una transferencia solo cuenta cuando ha llegado y
+se ha asignado a la factura.
 
 ## Descargar una factura
 
@@ -55,21 +70,24 @@ prueba y en el primer mes después.
 | ------------------ | -------------------------------------------------------------------------------------------------------------- |
 | **en preparación** | El mes está calculado y la factura se está emitiendo.                                                          |
 | **en revisión**    | La factura espera una aclaración antes de emitirse, por ejemplo si no se ha podido confirmar un número de IVA. |
-| **emitida**        | La factura está emitida y el cobro es inminente.                                                               |
-| **cobrándose**     | Se está cargando el importe.                                                                                   |
+| **pendiente**      | La factura está emitida y aún no se ha pagado. Al lado aparecen «vence el …» y **Pagar ahora**.                |
+| **vencida**        | La fecha de vencimiento ha pasado sin que llegara el pago. **Pagar ahora** sigue apareciendo al lado.          |
 | **pagada**         | Listo.                                                                                                         |
-| **pago fallido**   | El cobro no ha funcionado. Lo volvemos a intentar y te escribimos.                                             |
 
-## Si falla un cobro
+## Si una factura está vencida
 
-Te escribimos al **Correo de facturación** y lo volvemos a intentar a los tres días y luego a
-los siete días siguientes. Mientras tanto, revisa tu tarjeta y cámbiala si hace falta en
-**Cambiar método de pago**.
+Si una factura sigue sin pagarse en su fecha de vencimiento, aparece como **vencida** y enviamos
+un recordatorio de pago amable al **Correo de facturación**. Si se ha cruzado con tu pago, todo
+está en orden.
 
-Si también falla el último intento, el espacio de trabajo pasa a solo lectura y recibes un
-recordatorio de pago con plazo. Si para entonces no llega nada, se bloquea el acceso. Tus
-contenidos se conservan en cualquier caso y se pueden exportar; en cuanto llega el pago, todo
-continúa por sí solo. Los detalles están en
+| Cuándo                                             | Qué ocurre                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| en la fecha de vencimiento                         | La factura pasa a **vencida**; recibes un recordatorio de pago.                       |
+| 7 días después del vencimiento, aún sin pagar      | El espacio de trabajo pasa a **Solo lectura** y recibes un aviso de impago con plazo. |
+| 14 días después del aviso de impago, aún sin pagar | Se bloquea el acceso. Exportar sigue siendo posible.                                  |
+
+Tus contenidos se conservan en cualquier caso y se pueden exportar. En cuanto llega el pago, todo
+se reabre por sí solo. Una factura que hayamos anulado ya no se debe. Los detalles están en
 [Precios y facturación](/es/cloud/pricing-and-billing/).
 
 ## Corregir los datos de facturación

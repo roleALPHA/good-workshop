@@ -1,6 +1,6 @@
 # Conditions générales
 
-Version : 22 septembre 2026
+Version : 28 novembre 2026
 
 > Seule la version allemande de ces conditions fait foi. Cette traduction est fournie à titre de compréhension.
 
@@ -22,7 +22,7 @@ Version : 22 septembre 2026
 
 2. Les 14 premiers jours à compter de cette confirmation sont gratuits (« période d’essai »).
 
-3. À l’issue de la période d’essai, la poursuite de l’utilisation active du Service nécessite un moyen de paiement enregistré. Sans moyen de paiement, les contenus existants restent consultables et exportables, mais ne peuvent plus être modifiés.
+3. À l’issue de la période d’essai, le Service se poursuit à titre payant si le Client l’a confirmé dans le Service. Sans cette confirmation, les contenus existants restent consultables et exportables, mais ne peuvent plus être modifiés ; la confirmation peut être donnée à tout moment.
 
 4. Lorsque des conditions divergentes sont convenues dans le cadre d’une offre individuelle, elles priment sur les présentes conditions.
 
@@ -58,13 +58,13 @@ Version : 22 septembre 2026
 
 ## 5. Paiement
 
-1. Le paiement s’effectue au moyen des méthodes de paiement proposées dans le Service. Nous faisons appel à un prestataire de services de paiement ; le moyen de paiement est enregistré sur une page exploitée par celui-ci. Nous ne collectons ni ne conservons de données de paiement.
+1. Nous facturons mensuellement. La facture est envoyée par e-mail et peut être consultée dans le Service.
 
-2. La facture indique le jour auquel le montant sera prélevé au moyen du moyen de paiement enregistré. Au moins deux jours s’écoulent entre la facture et le prélèvement.
+2. Les factures sont payables sans escompte dans un délai de 14 jours à compter de leur date. Le paiement s’effectue par virement ou en ligne via le portail client vers lequel renvoie la facture dans le Service ; un prestataire de services de paiement peut y intervenir pour les paiements en ligne. Nous ne collectons ni ne conservons de données de paiement.
 
-3. Si un paiement échoue, nous pouvons le tenter à nouveau et en informons le Client.
+3. Si une facture n’est pas payée à son échéance, nous le rappelons au Client.
 
-4. Si un paiement exigible reste impayé malgré son exigibilité et malgré l’information correspondante, nous pouvons d’abord restreindre l’utilisation du Service à un accès en lecture. Après un rappel infructueux, nous pouvons bloquer temporairement l’accès au Service. Même pendant un tel blocage, l’export des contenus du Client reste possible. Le blocage prend fin dès réception du paiement en souffrance.
+4. Si le paiement reste en souffrance une semaine après l’échéance, nous pouvons d’abord restreindre l’utilisation du Service à un accès en lecture ; nous adressons en même temps une relance. Après un rappel infructueux, nous pouvons bloquer temporairement l’accès au Service. Même pendant un tel blocage, l’export des contenus du Client reste possible. Le blocage prend fin dès réception du paiement en souffrance.
 
 5. En cas de retard de paiement s’appliquent les intérêts moratoires légaux pour les opérations entre entreprises (§ 456 UGB).
 

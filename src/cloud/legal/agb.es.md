@@ -1,6 +1,6 @@
 # Condiciones generales
 
-Versión: 22 de septiembre de 2026
+Versión: 28 de noviembre de 2026
 
 > Solo la versión alemana de estas condiciones es jurídicamente vinculante. Esta traducción se ofrece para facilitar la comprensión.
 
@@ -22,7 +22,7 @@ Versión: 22 de septiembre de 2026
 
 2. Los primeros 14 días a partir de esa confirmación son gratuitos («periodo de prueba»).
 
-3. Transcurrido el periodo de prueba, seguir usando el Servicio de forma activa requiere un método de pago registrado. Sin método de pago, los contenidos existentes se pueden seguir leyendo y exportando, pero no modificar.
+3. Transcurrido el periodo de prueba, el Servicio continúa de forma onerosa si el Cliente lo ha confirmado en el Servicio. Sin esa confirmación, los contenidos existentes se pueden seguir leyendo y exportando, pero no modificar; la confirmación puede darse en cualquier momento.
 
 4. Cuando se acuerden condiciones divergentes en el marco de una oferta individual, estas prevalecerán sobre las presentes condiciones.
 
@@ -58,13 +58,13 @@ Versión: 22 de septiembre de 2026
 
 ## 5. Pago
 
-1. El pago se realiza mediante los métodos de pago ofrecidos en el Servicio. Para la tramitación del pago recurrimos a un proveedor de servicios de pago; el método de pago se registra en una página operada por este. No recabamos ni almacenamos datos de pago.
+1. Facturamos mensualmente. La factura se envía por correo electrónico y puede consultarse en el Servicio.
 
-2. La factura indica el día en que se cobrará el importe mediante el método de pago registrado. Entre la factura y el cobro transcurren al menos dos días.
+2. Las facturas son pagaderas sin descuento en un plazo de 14 días desde la fecha de factura. El pago se realiza por transferencia o en línea a través del portal de clientes al que remite la factura en el Servicio; para los pagos en línea puede intervenir allí un proveedor de servicios de pago. No recabamos ni almacenamos datos de pago.
 
-3. Si un pago falla, podemos volver a intentarlo e informamos al Cliente de ello.
+3. Si una factura no se ha pagado a su vencimiento, se lo recordamos al Cliente.
 
-4. Si un pago vencido sigue pendiente pese a su vencimiento y pese a la información correspondiente, podemos limitar primero el uso del Servicio al acceso de lectura. Tras un aviso infructuoso, podemos bloquear temporalmente el acceso al Servicio. Incluso durante ese bloqueo, la exportación de los contenidos del Cliente sigue siendo posible. El bloqueo termina en cuanto se recibe el pago pendiente.
+4. Si el pago sigue pendiente una semana después del vencimiento, podemos limitar primero el uso del Servicio al acceso de lectura; al mismo tiempo, requerimos el pago. Tras un aviso infructuoso, podemos bloquear temporalmente el acceso al Servicio. Incluso durante ese bloqueo, la exportación de los contenidos del Cliente sigue siendo posible. El bloqueo termina en cuanto se recibe el pago pendiente.
 
 5. En caso de mora se aplican los intereses de demora legales para operaciones entre empresas (§ 456 UGB).
 
