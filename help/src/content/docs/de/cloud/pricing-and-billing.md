@@ -1,6 +1,6 @@
 ---
 title: Preise und Abrechnung
-description: Die zwei Abrechnungsmodelle der Cloud, Zahlungsmethode, Planwechsel, Kündigung und was die Zustände eines Workspaces bedeuten.
+description: Die zwei Abrechnungsmodelle der Cloud, die Fortsetzung nach der Testphase, Planwechsel, Kündigung und was die Zustände eines Workspaces bedeuten.
 sidebar:
   order: 3
 ---
@@ -47,17 +47,24 @@ berechnet.
 Ein Wechsel gilt ab dem nächsten Monatsersten. Bis dahin steht dort „Ab dem nächsten
 Monat: …“; der laufende Monat läuft noch nach dem bisherigen Modell.
 
-## Die Zahlungsmethode
+## Nach der Testphase fortsetzen
 
-Bezahlt wird per Karte, eingezogen vom Zahlungsdienstleister. Die Kartendaten gibst du auf
-dessen Seite ein; GoodWorkshop sieht und speichert sie nie.
+Damit der Workspace nach der Testphase weiterläuft, bestätigt ein Admin die kostenpflichtige
+Fortsetzung. Zahlungsdaten hinterlegst du dafür keine: Jede Rechnung bezahlst du einzeln, per
+Überweisung oder online.
 
-1. Klick unter **Zahlungsmethode** auf **Zahlungsmethode hinterlegen** (oder später
-   **Zahlungsmethode ändern**).
-2. Gib auf der Seite des Zahlungsdienstleisters deine Karte ein.
-3. Du kommst zurück zur Abrechnung. Dort steht „Eine Zahlungsmethode ist hinterlegt.“
+1. Klick unter **Nach der Testphase** auf **Kostenpflichtig fortsetzen**.
+2. Dort steht dann „Kostenpflichtige Fortsetzung bestätigt am …“, und der Hinweis zur Testphase
+   unter der Kopfzeile verschwindet.
 
-Direkt darunter löst du einen [Gutschein](/de/cloud/vouchers/) ein.
+Bestätigen kannst du jederzeit während der Testphase; abgerechnet wird trotzdem erst ab ihrem
+Ende. Auch danach geht es noch: Ein Workspace, der nur wegen der abgelaufenen Testphase
+schreibgeschützt ist, wird mit der Bestätigung sofort wieder **Aktiv**. Solange nicht bestätigt
+ist, steht dort „Noch nicht bestätigt.“, und wir erinnern dich vier Tage und einen Tag vor dem
+Ende per Mail.
+
+Direkt darunter löst du einen [Gutschein](/de/cloud/vouchers/) ein. Ein unbefristeter Gutschein
+über 100 % ersetzt die Bestätigung.
 
 ## Die Rechnungsdaten
 
@@ -65,21 +72,22 @@ Unter **Rechnungsdaten** stehen **Firmenname**, Adresse, **UID-Nummer** und die
 **Rechnungs-E-Mail**, an die Rechnungen und Hinweise zur Zahlung gehen. Änderungen sicherst du
 mit **Speichern**; eine UID-Nummer prüft GoodWorkshop im EU-Register VIES.
 
-Abgerechnet wird monatlich im Nachhinein, eingezogen frühestens zwei Tage nach der Rechnung.
-Mehr dazu unter [Rechnungen](/de/cloud/invoices/).
+Abgerechnet wird monatlich im Nachhinein. Jede Rechnung ist innerhalb von 14 Tagen zu bezahlen,
+per Überweisung oder online über **Jetzt bezahlen**. Mehr dazu unter
+[Rechnungen](/de/cloud/invoices/).
 
 ## Die Zustände eines Workspaces
 
 Unter **Abrechnung** steht der Status; unter der Kopfzeile sehen alle einen Hinweis dazu.
 
-| Status                 | Hinweis unter der Kopfzeile                     | Was es heißt                                                                                                                  | Wie es weitergeht                                                                                                             |
-| ---------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Testphase bis …**    | „Testphase: noch … Tage.“                       | Alles geht, kostenlos.                                                                                                        | Am Ende mit Zahlungsmethode **Aktiv**, ohne **Schreibgeschützt**.                                                             |
-| **Aktiv**              | keiner                                          | Alles geht.                                                                                                                   | –                                                                                                                             |
-| **Schreibgeschützt**   | „Lesen und Exportieren geht, Ändern nicht.“     | Die Testphase ist ohne Zahlungsmethode abgelaufen, oder eine Rechnung ließ sich auch nach den Wiederholungen nicht einziehen. | Nach der Testphase: Zahlungsmethode hinterlegen. Bei offener Rechnung: Zahlung klären, du bekommst eine Erinnerung mit Frist. |
-| gesperrt               | „… wegen einer offenen Zahlung gesperrt.“       | Nach der Zahlungserinnerung kam binnen 14 Tagen keine Zahlung. Exportieren geht weiterhin.                                    | Sobald die Zahlung eingeht, geht es von selbst weiter.                                                                        |
-| **Pausiert**           | „Inhalte lassen sich lesen, aber nicht ändern.“ | Wir haben den Workspace angehalten.                                                                                           | Schreib dem [Support](/de/troubleshooting/support/).                                                                          |
-| **Wird am … gelöscht** | „… wird am … gelöscht.“                         | Löschung beantragt oder Vertrag beendet. Lesen und Exportieren geht bis zum Datum.                                            | Bis dahin lässt sich das mit **Löschung zurücknehmen** abbrechen, auch nach einer Kündigung.                                  |
+| Status                                    | Hinweis unter der Kopfzeile                     | Was es heißt                                                                                            | Wie es weitergeht                                                                                                                                                                         |
+| ----------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Testphase bis …**                       | „Testphase: noch … Tage.“                       | Alles geht, kostenlos.                                                                                  | Am Ende **Aktiv**, wenn die Fortsetzung bestätigt ist oder ein unbefristeter Gutschein über 100 % gilt, sonst **Schreibgeschützt**.                                                       |
+| **Aktiv**                                 | keiner                                          | Alles geht.                                                                                             | –                                                                                                                                                                                         |
+| **Schreibgeschützt**                      | „Lesen und Exportieren geht, Ändern nicht.“     | Die Testphase ist ohne Bestätigung abgelaufen, oder eine Rechnung ist seit über einer Woche überfällig. | Nach der Testphase: auf **Kostenpflichtig fortsetzen** klicken. Bei überfälliger Rechnung: sie über **Jetzt bezahlen** oder per Überweisung bezahlen; du bekommst eine Mahnung mit Frist. |
+| **Wegen einer offenen Rechnung gesperrt** | „… wegen einer offenen Zahlung gesperrt.“       | Nach der Mahnung kam binnen 14 Tagen keine Zahlung. Exportieren geht weiterhin.                         | Sobald die Zahlung eingeht, geht es von selbst weiter.                                                                                                                                    |
+| **Pausiert**                              | „Inhalte lassen sich lesen, aber nicht ändern.“ | Wir haben den Workspace angehalten.                                                                     | Schreib dem [Support](/de/troubleshooting/support/).                                                                                                                                      |
+| **Wird am … gelöscht**                    | „… wird am … gelöscht.“                         | Löschung beantragt oder Vertrag beendet. Lesen und Exportieren geht bis zum Datum.                      | Bis dahin lässt sich das mit **Löschung zurücknehmen** abbrechen, auch nach einer Kündigung.                                                                                              |
 
 :::tip
 Auch schreibgeschützt, gesperrt oder vor der Löschung kannst du deine Workshops

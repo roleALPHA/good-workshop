@@ -18,7 +18,7 @@
 #
 # Was er NICHT beweist: dass ein vollständiger Stack wieder hochkommt. Dazu
 # gehören der Anwendungsschlüssel, die env-Dateien und die Verbindungen nach
-# Odoo und Stripe. Ein Drill, der das einmal wirklich tut, beantwortet eine
+# Odoo. Ein Drill, der das einmal wirklich tut, beantwortet eine
 # andere Frage -- diese hier ist die, die sich wöchentlich automatisch stellen
 # lässt.
 #

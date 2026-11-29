@@ -95,12 +95,13 @@ declare const messages: {
     },
     "billing": {
       "title": "Abrechnung",
-      "intro": "Plan, Rechnungsdaten, Zahlungsmethode und Rechnungen dieses Workspaces.",
+      "intro": "Plan, Rechnungsdaten, Fortsetzung nach der Testphase und Rechnungen dieses Workspaces.",
       "status": {
         "label": "Status",
         "trial": "Testphase bis {date}",
         "active": "Aktiv",
         "read_only": "Schreibgeschützt",
+        "payment_blocked": "Wegen einer offenen Rechnung gesperrt",
         "paused": "Pausiert",
         "deleting": "Wird am {date} gelöscht"
       },
@@ -137,13 +138,12 @@ declare const messages: {
           "pending": "UID-Prüfung ausstehend"
         }
       },
-      "payment": {
-        "title": "Zahlungsmethode",
-        "ready": "Eine Zahlungsmethode ist hinterlegt.",
-        "missing": "Noch keine Zahlungsmethode hinterlegt. Nach der Testphase ist der Workspace ohne Zahlungsmethode schreibgeschützt.",
-        "add": "Zahlungsmethode hinterlegen",
-        "change": "Zahlungsmethode ändern",
-        "unavailable": "Zahlungen sind in dieser Installation noch nicht eingerichtet."
+      "continue": {
+        "title": "Nach der Testphase",
+        "missing": "Noch nicht bestätigt. Ohne Bestätigung ist der Workspace nach der Testphase schreibgeschützt: lesen und exportieren geht, ändern nicht.",
+        "confirm": "Kostenpflichtig fortsetzen",
+        "confirmed": "Kostenpflichtige Fortsetzung bestätigt am {date}.",
+        "howToPay": "Abgerechnet wird monatlich per Rechnung, zahlbar innerhalb von 14 Tagen per Überweisung oder online über den Link bei der Rechnung."
       },
       "invoices": {
         "title": "Rechnungen",
@@ -155,11 +155,12 @@ declare const messages: {
         "state": {
           "computed": "in Vorbereitung",
           "held": "in Prüfung",
-          "invoiced": "gestellt",
-          "charging": "wird eingezogen",
-          "paid": "bezahlt",
-          "failed": "Zahlung fehlgeschlagen"
+          "invoiced": "offen",
+          "overdue": "überfällig",
+          "paid": "bezahlt"
         },
+        "pay": "Jetzt bezahlen",
+        "due": "fällig am {date}",
         "download": "Rechnung herunterladen",
         "notYet": "Beleg folgt"
       },
@@ -746,15 +747,15 @@ declare const messages: {
     "billing": {
       "trial_ending": {
         "subject": "Deine Testphase bei GoodWorkshop endet bald",
-        "body": "Hallo,\n\ndeine kostenlose Testphase endet in {days, plural, one {einem Tag} other {# Tagen}}. Damit du danach weiterarbeiten kannst, hinterlege eine Zahlungsmethode:\n{link}\n\nOhne Zahlungsmethode bleibt alles lesbar und exportierbar, lässt sich aber nicht mehr ändern."
+        "body": "Hallo,\n\ndeine kostenlose Testphase endet in {days, plural, one {einem Tag} other {# Tagen}}. Damit du danach weiterarbeiten kannst, bestätige die kostenpflichtige Fortsetzung:\n{link}\n\nOhne Bestätigung bleibt alles lesbar und exportierbar, lässt sich aber nicht mehr ändern."
       },
-      "payment_failed": {
-        "subject": "Zahlung für GoodWorkshop fehlgeschlagen",
-        "body": "Hallo,\n\nwir konnten den Rechnungsbetrag nicht einziehen. {retry, select, none {Wir versuchen es nicht erneut.} other {Wir versuchen es am {retry} erneut.}}\n\nBitte prüfe deine Zahlungsmethode:\n{link}"
+      "payment_reminder": {
+        "subject": "Zahlungserinnerung für GoodWorkshop",
+        "body": "Hallo,\n\ndie Rechnung für GoodWorkshop war am {dueOn} fällig, und wir haben noch keine Zahlung gesehen. Hat sie sich mit deiner Überweisung gekreuzt, ist alles in Ordnung.\n\nSonst kannst du sie hier ansehen und bezahlen:\n{link}"
       },
       "dunning": {
-        "subject": "Zahlungserinnerung für GoodWorkshop",
-        "body": "Hallo,\n\nwir konnten die offene Rechnung bisher nicht einziehen. Bitte gleiche sie bis zum {blockOn} aus.\n\nGeht bis dahin keine Zahlung ein, sperren wir am {blockOn} den Zugang zum Workspace. Deine Inhalte bleiben erhalten; lesen und exportieren kannst du sie auch dann.\n\nBitte prüfe deine Zahlungsmethode:\n{link}"
+        "subject": "Mahnung für GoodWorkshop",
+        "body": "Hallo,\n\ndie Rechnung für GoodWorkshop ist weiterhin offen. Bitte begleiche sie bis zum {blockOn}.\n\nGeht bis dahin keine Zahlung ein, sperren wir am {blockOn} den Zugang zum Workspace. Deine Inhalte bleiben erhalten; lesen und exportieren kannst du sie auch dann.\n\nZur Rechnung und zum Bezahlen:\n{link}"
       },
       "payment_blocked": {
         "subject": "Dein Zugang zu GoodWorkshop ist gesperrt",
@@ -771,11 +772,11 @@ declare const messages: {
       "readOnly": {
         "trial_ended": {
           "subject": "Dein Workspace ist jetzt schreibgeschützt",
-          "body": "Hallo,\n\ndeine Testphase ist abgelaufen. Deine Workshops bleiben lesbar und exportierbar. Sobald du eine Zahlungsmethode hinterlegst, kannst du weiterarbeiten:\n{link}"
+          "body": "Hallo,\n\ndeine Testphase ist abgelaufen. Deine Workshops bleiben lesbar und exportierbar. Sobald du die kostenpflichtige Fortsetzung bestätigst, kannst du weiterarbeiten:\n{link}"
         },
-        "payment_failed": {
+        "payment_overdue": {
           "subject": "Dein Workspace ist schreibgeschützt",
-          "body": "Hallo,\n\nwir konnten eine Rechnung auch nach mehreren Versuchen nicht einziehen. Dein Workspace ist deshalb schreibgeschützt; lesen und exportieren geht weiterhin. Bitte kläre die Zahlung:\n{link}"
+          "body": "Hallo,\n\neine Rechnung ist seit über einer Woche überfällig. Dein Workspace ist deshalb schreibgeschützt; lesen und exportieren geht weiterhin. Sobald die Zahlung eingegangen ist, geht es von selbst weiter:\n{link}"
         }
       },
       "priceChange": {
@@ -1364,8 +1365,8 @@ declare const messages: {
       "attention": "Offen",
       "created": "Angelegt",
       "held": "{count} in Prüfung",
-      "failed": "{count} Zahlung fehlgeschlagen",
-      "noPayment": "keine Zahlungsmethode"
+      "overdue": "{count} Rechnung überfällig",
+      "notConfirmed": "nicht bestätigt"
     },
     "state": {
       "trial": "Testphase",
@@ -1385,7 +1386,7 @@ declare const messages: {
       "deleteAfter": "Löschung am",
       "plan": "Modell",
       "country": "Land · UID",
-      "payment": "Zahlungsmethode",
+      "paidPlan": "Kostenpflichtig bestätigt",
       "yes": "ja",
       "no": "nein",
       "periods": "Abrechnungsperioden",

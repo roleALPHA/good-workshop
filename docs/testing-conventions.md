@@ -59,14 +59,19 @@ node scripts/edition.mjs write   # back to community, or the next migrate applie
 
 ### The billing adapters are held to a contract, not to a fake
 
-The accounting and payment adapters (Odoo, Stripe) live in the private cloud build. This
-repository has the contract in `src/cloud/billing/ports.ts`, a fake, and
-`src/cloud/billing/conformance/` — a suite that runs against _any_ `BillingAdapters`:
+The accounting adapter (Odoo) lives in the private cloud build. This repository has the
+contract in `src/cloud/billing/ports.ts`, a fake, and `src/cloud/billing/conformance/` — a
+suite that runs against _any_ `BillingAdapters`:
 
 ```ts
 import { describeBillingAdapters } from '@gw/billing-conformance'
-describeBillingAdapters({ name: 'Odoo staging', adapters, ref, customer })
+describeBillingAdapters({ name: 'Odoo staging', adapters, ref, customer, settle, cancel })
 ```
+
+The port has no way to pay an invoice, by design — the customer pays it in the accounting
+system. So a target hands the suite `settle` and `cancel`, which do it through the system's own
+tooling; without them the cases that watch an invoice turn paid or cancelled are skipped, never
+faked green.
 
 `conformance/fake.test.ts` runs it against the fake in the ordinary unit suite. The private
 build points the same specifier at the same file and runs it against staging. Two things make

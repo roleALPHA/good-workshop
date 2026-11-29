@@ -4,7 +4,6 @@ import { assertTenantAdmin } from '@/domain/tenant/members'
 import { DELETION_GRACE_DAYS, isPlanKey, type PlanKey } from '@/cloud/billing/plans'
 import { readPriceList } from '@/cloud/billing/price-list'
 import { discountedNetCents, memberMonths, viennaDay, type Interval } from '@/cloud/billing/usage'
-import type { BillingAdapters } from '@/cloud/billing/ports'
 import { parseBillingDetails, parseBillingEmail, SignupError } from '@/cloud/registration/rules'
 import type { VatCheck } from '@/cloud/tax/vies'
 import { readActiveVoucher, type ActiveVoucher } from './voucher'
@@ -18,7 +17,8 @@ import { readActiveVoucher, type ActiveVoucher } from './voucher'
  * so the refusal is a sentence rather than a database error.
  */
 
-export type WorkspaceState = 'trial' | 'active' | 'read_only' | 'paused' | 'deleting'
+export type WorkspaceState =
+  'trial' | 'active' | 'read_only' | 'payment_blocked' | 'paused' | 'deleting'
 
 export type BillingOverview = {
   state: WorkspaceState
@@ -36,7 +36,8 @@ export type BillingOverview = {
   vatId: string | null
   vatStatus: 'none' | 'valid' | 'invalid' | 'pending'
   billingEmail: string
-  paymentMethodReady: boolean
+  /** When an admin confirmed that the workspace continues in the paid plan. */
+  paidPlanConfirmedAt: Date | null
   /** What each plan costs today, from the accounting system. Null when unknown. */
   prices: Record<PlanKey, number | null>
   /** What this month comes to so far, before tax -- after the voucher, if one is running. */
@@ -49,7 +50,13 @@ export type BillingOverview = {
     netCents: number
     grossCents: number | null
     number: string | null
-    url: string | null
+    /** The day payment is due. */
+    dueOn: Date | null
+    /**
+     * Where to pay it: the accounting system's portal page. Only while the
+     * invoice is open -- a paid one has nothing left to pay.
+     */
+    payUrl: string | null
     /** Whether the document has been fetched and can be downloaded here. */
     downloadable: boolean
   }[]
@@ -116,6 +123,7 @@ export async function readBillingOverview(
     const invoices = await rows(
       tx,
       sql`select p.month, p.status, p.net_cents, p.gross_cents, p.invoice_number, p.invoice_url,
+                 p.due_on,
                  (d.tenant_id is not null) as downloadable
             from billing_period p
             left join invoice_document d on d.tenant_id = p.tenant_id and d.month = p.month
@@ -137,7 +145,7 @@ export async function readBillingOverview(
       vatId: (account.vat_id as string | null) ?? null,
       vatStatus: account.vat_status as BillingOverview['vatStatus'],
       billingEmail: account.billing_email as string,
-      paymentMethodReady: Boolean(account.payment_method_ready),
+      paidPlanConfirmedAt: toDate(account.paid_plan_confirmed_at),
       prices: priceList.prices,
       monthToDate: {
         quantity,
@@ -155,7 +163,11 @@ export async function readBillingOverview(
         netCents: row.net_cents as number,
         grossCents: (row.gross_cents as number | null) ?? null,
         number: (row.invoice_number as string | null) ?? null,
-        url: (row.invoice_url as string | null) ?? null,
+        dueOn: toDate(row.due_on),
+        payUrl:
+          row.status === 'invoiced' || row.status === 'overdue'
+            ? ((row.invoice_url as string | null) ?? null)
+            : null,
         downloadable: Boolean(row.downloadable),
       })),
     }
@@ -187,32 +199,13 @@ export async function updateBillingDetails(
   )
 }
 
-/** Opens the payment provider's page for a payment method; returns where to send the browser. */
-export async function startPaymentSetup(
-  actor: Actor,
-  adapters: BillingAdapters,
-  returnUrl: string,
-): Promise<string> {
+/**
+ * Continuing in the paid plan after the trial: paid by invoice, so this is the
+ * whole of it -- the admin says yes, and the database records who and when.
+ */
+export async function confirmPaidPlan(actor: Actor): Promise<void> {
   assertTenantAdmin(actor)
-  const account = await withTenant(actor, async (tx) => {
-    const [row] = await rows(
-      tx,
-      sql`select payment_customer_ref, billing_email from billing_account`,
-    )
-    return row
-  })
-  if (!account) throw new SignupError('signup.address')
-
-  const session = await adapters.payments.createSetupSession({
-    tenantId: actor.tenantId,
-    customerRef: (account.payment_customer_ref as string | null) ?? null,
-    email: account.billing_email as string,
-    returnUrl,
-  })
-  await withTenant(actor, (tx) =>
-    tx.execute(sql`select app.cloud_set_payment_customer(${session.customerRef})`),
-  )
-  return session.url
+  await withTenant(actor, (tx) => tx.execute(sql`select app.cloud_confirm_paid_plan()`))
 }
 
 /**

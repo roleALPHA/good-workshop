@@ -4,7 +4,6 @@ import { uuidv7 } from 'uuidv7'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { withTenant, type Actor } from '@/server/db'
 import { edition } from '@/server/edition'
-import { fakeAdapters } from '@/cloud/billing/adapters/fake'
 import { closeMonth } from '@/cloud/billing/periods'
 import { contractTransitions, purgeDeletedTenants } from '@/cloud/billing/lifecycle'
 import type { RunOptions } from '@/cloud/billing/context'
@@ -17,7 +16,7 @@ import {
   withdrawCancellation,
   readBillingOverview,
   requestWorkspaceDeletion,
-  startPaymentSetup,
+  confirmPaidPlan,
   updateBillingDetails,
 } from './account'
 
@@ -35,7 +34,7 @@ const options = (now: Date): RunOptions => ({
   now,
   mode: 'live',
   maxInvoiceCents: 100_000,
-  collectAfterDays: 2,
+  paymentTermDays: 14,
   notify: async () => {},
   log: () => {},
 })
@@ -105,7 +104,7 @@ describe('the billing overview', () => {
       nextPlan: null,
       companyName: 'Verwaltung GmbH',
       vatStatus: 'none',
-      paymentMethodReady: false,
+      paidPlanConfirmedAt: null,
       invoices: [],
     })
     // The admin became active when the membership was created, today.
@@ -223,20 +222,22 @@ describe('billing details', () => {
   })
 })
 
-describe('the payment method', () => {
-  it('opens the provider’s page and remembers the customer', async () => {
-    const { tenantId, admin } = await workspace()
-    const url = await startPaymentSetup(
-      admin,
-      fakeAdapters().adapters,
-      'https://app.example.test/admin/billing',
-    )
-    expect(url).toContain(tenantId)
+describe('confirming the paid plan', () => {
+  it('records who confirmed it and when, and takes no second confirmation', async () => {
+    const { tenantId, admin } = await workspace('trial')
+    expect((await readBillingOverview(admin))!.paidPlanConfirmedAt).toBeNull()
+
+    await confirmPaidPlan(admin)
+    const first = (await readBillingOverview(admin))!.paidPlanConfirmedAt
+    expect(first).toBeInstanceOf(Date)
+    await confirmPaidPlan(admin)
+    expect((await readBillingOverview(admin))!.paidPlanConfirmedAt).toEqual(first)
+
     const { rows } = await ops.query(
-      'select payment_customer_ref from billing_account where tenant_id = $1',
+      'select paid_plan_confirmed_by from billing_account where tenant_id = $1',
       [tenantId],
     )
-    expect(rows[0].payment_customer_ref).toBe(`cus-${tenantId.slice(0, 8)}`)
+    expect(rows[0].paid_plan_confirmed_by).toBe(admin.memberId)
   })
 })
 
@@ -259,16 +260,15 @@ describe('the trial notice under the header', () => {
     const { tenantId } = await workspace('trial')
     expect(await edition.workspaceNotice(tenantId)).toMatchObject({ state: 'trial' })
 
-    // A voucher that ends one day leaves a month to pay for, and no card to pay it with.
+    // A voucher that ends one day leaves a month to pay for, and nobody has
+    // said yes to paying it.
     await redeemed(tenantId, 100, 3)
     expect(await edition.workspaceNotice(tenantId)).toMatchObject({ state: 'trial' })
   })
 
-  it('is gone once a payment method is on file', async () => {
-    const { tenantId } = await workspace('trial')
-    await ops.query('update billing_account set payment_method_ready = true where tenant_id = $1', [
-      tenantId,
-    ])
+  it('is gone once the paid plan is confirmed', async () => {
+    const { tenantId, admin } = await workspace('trial')
+    await confirmPaidPlan(admin)
     expect(await edition.workspaceNotice(tenantId)).toBeNull()
   })
 

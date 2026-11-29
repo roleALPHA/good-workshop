@@ -5,9 +5,12 @@ import type { TaxTreatment } from '@/cloud/tax/treatment'
 /**
  * What billing needs from the outside world, and nothing about how.
  *
- * Accounting (Odoo) issues and sends invoices and books payments; payments
- * (Stripe) keeps a payment method and collects. The implementations live in the
- * private repository; this repository has the contract, a fake for tests
+ * Accounting (Odoo) does both halves: it issues and sends the invoice, and it
+ * takes the payment -- by bank transfer, or online through its customer portal
+ * and whichever payment provider is set up there. We never hold a payment
+ * method and never collect; we hand the customer the portal link and read back
+ * whether the invoice is paid. The implementation lives in the private
+ * repository; this repository has the contract, a fake for tests
  * (./adapters/fake.ts) and an implementation that refuses everything
  * (./adapters/unavailable.ts), which is what a build without the private
  * adapters gets -- so it cannot bill by accident.
@@ -54,7 +57,27 @@ export type IssuedInvoice = {
   netCents: number
   taxCents: number
   grossCents: number
-  url: string | null
+  /**
+   * The accounting system's portal page for this invoice, where the customer
+   * views and pays it without an account: absolute, carrying its access token,
+   * never routed through a login. Null when the system has none.
+   */
+  payUrl: string | null
+}
+
+/**
+ * Where an invoice stands in the accounting system.
+ *
+ * `paid` only when the whole amount is in: settled there (a transfer after the
+ * bank reconciliation), or covered in full by completed online payments. A
+ * payment that is merely on its way -- "in payment" without a completed
+ * transaction -- is still `open`. `cancelled` is an invoice that was cancelled or
+ * reversed there; the run holds it for an operator instead of guessing.
+ */
+export type InvoiceStatus = {
+  id: string
+  state: 'open' | 'paid' | 'cancelled'
+  paidAt: Date | null
 }
 
 export type InvoicingPort = {
@@ -75,8 +98,8 @@ export type InvoicingPort = {
     ref: string
     lines: InvoiceLine[]
     tax: Exclude<TaxTreatment, { kind: 'hold' }>
-    /** Stated on the invoice: the day the amount will be collected. */
-    collectedAfter: Date
+    /** Stated on the invoice: the day payment is due. */
+    dueOn: Date
     /**
      * The language the invoice is written in: the one the customer registered
      * in, reduced to the two the accounting system renders.
@@ -88,78 +111,33 @@ export type InvoicingPort = {
    * the accounting system has no document for it (yet).
    */
   invoiceDocument(invoiceId: string): Promise<{ filename: string; bytes: Uint8Array } | null>
-  recordPayment(input: {
-    invoiceId: string
-    amountCents: number
-    paidAt: Date
-    paymentRef: string
-  }): Promise<void>
+  /**
+   * Where each of these invoices stands. Invoices the accounting system does
+   * not know are left out, so a missing entry is not mistaken for a payment.
+   */
+  invoiceStatus(invoiceIds: string[]): Promise<InvoiceStatus[]>
 }
 
-export type PaymentEvent =
-  | { id: string; type: 'payment_succeeded'; paymentRef: string; amountCents: number }
-  | { id: string; type: 'payment_failed'; paymentRef: string; reason: string }
-  | {
-      id: string
-      type: 'payment_method_ready'
-      tenantId: string
-      customerRef: string
-      /** Country of the card or bank account, kept as evidence alongside the billing address. */
-      country: string | null
-    }
-  | { id: string; type: 'ignored' }
-
-export type PaymentPort = {
-  /** A hosted page where the customer enters a payment method; card data never touches us. */
-  createSetupSession(input: {
-    tenantId: string
-    customerRef: string | null
-    email: string
-    returnUrl: string
-  }): Promise<{ url: string; customerRef: string }>
-  charge(input: {
-    customerRef: string
-    amountCents: number
-    idempotencyKey: string
-    description: string
-  }): Promise<{
-    paymentRef: string
-    status: 'succeeded' | 'processing' | 'failed'
-    reason?: string
-  }>
-  /** Null for anything whose signature does not verify. */
-  parseWebhook(body: string, signature: string | null): PaymentEvent | null
-}
-
-export type BillingAdapters = { invoicing: InvoicingPort; payments: PaymentPort }
+export type BillingAdapters = { invoicing: InvoicingPort }
 
 /**
  * What `@gw/billing-adapters` is, as a type -- the module, not the adapters.
- *
- * Two flags, and the difference between them is the whole point: issuing an
- * invoice needs the accounting system and a key that can collect, while storing
- * a payment method needs nothing but the payment provider. The web container is
- * deliberately the second without the first, and while one flag answered both
- * questions it reported itself unable to do anything -- so a workspace with a
- * perfectly good Stripe key was told that payments were not set up.
  *
  * The private build's module is bound to this, which is what makes a flag added
  * here a type error over there rather than a missing export discovered by an
  * image build.
  */
 export type BillingAdaptersModule = {
-  /** Invoicing and collection both work: what the billing worker asks. */
+  /** The accounting system is reachable with a key: what the billing worker asks. */
   readonly configured: boolean
-  /** A payment provider that can open a hosted setup page. Says nothing about accounting. */
-  readonly paymentsConfigured: boolean
   readonly adapters: BillingAdapters
 }
 
 export class BillingUnavailableError extends Error {
   constructor() {
     super(
-      'No billing adapters in this build. The accounting and payment adapters come from the ' +
-        'private cloud build; a public build cannot issue invoices or collect payments.',
+      'No billing adapters in this build. The accounting adapter comes from the private ' +
+        'cloud build; a public build cannot issue invoices or read payments.',
     )
     this.name = 'BillingUnavailableError'
   }

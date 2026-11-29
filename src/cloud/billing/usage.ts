@@ -184,20 +184,28 @@ export function invoiceRef(tenantId: string, month: string): string {
   return `GW-${tenantId.replace(/-/g, '').slice(0, 12).toUpperCase()}-${month.slice(0, 7)}`
 }
 
-/** When a failed charge is tried again: 3 days, then 7. After that it has failed for good. */
-export const RETRY_AFTER_DAYS = [3, 7] as const
+/**
+ * Days between an invoice and the day it is due: 14 days net (AGB § 5.2).
+ *
+ * The customer pays the invoice themselves -- by transfer or online through the
+ * accounting system's portal -- so the term has to leave time for a transfer to
+ * arrive, not just for a card to be charged.
+ */
+export const PAYMENT_TERM_DAYS = 14
 
-export function nextAttempt(attempts: number, now: Date): Date | null {
-  const days = RETRY_AFTER_DAYS[attempts - 1]
-  return days === undefined ? null : new Date(now.getTime() + days * 86_400_000)
-}
+/**
+ * Days an invoice may be overdue before the workspace turns read-only and the
+ * reminder § 5.4 asks for goes out. The friendly reminder on the due date comes
+ * first; a transfer sent on the last day is still on its way.
+ */
+export const OVERDUE_LOCK_DAYS = 7
 
 /**
  * Days between the reminder and the workspace being blocked (AGB § 5.4).
  *
  * The terms allow the block "after an unsuccessful reminder", so there has to
  * be a reminder and it has to have had time to work. Two weeks: long enough for
- * somebody to come back from holiday and sort out a card, short enough that a
+ * somebody to come back from holiday and pay an invoice, short enough that a
  * workspace nobody pays for does not run for another month.
  */
 export const DUNNING_GRACE_DAYS = 14

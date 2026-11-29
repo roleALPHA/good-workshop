@@ -23,7 +23,8 @@ export type BillingSetup = {
   vatId?: string | null
   state?: 'trial' | 'active' | 'read_only'
   trialEndsAt?: string
-  paymentReady?: boolean
+  /** An admin confirmed the paid plan after the trial. */
+  paidPlanConfirmed?: boolean
   locale?: string
   /** Tells a row in an accounting system apart from a real customer. */
   companyName?: string
@@ -58,9 +59,9 @@ export function billingFixture(ops: Db) {
       await ops.query(
         `insert into billing_account (tenant_id, customer_type, company_name, street, postal_code, city,
            country, vat_id, vat_status, billing_email, plan, plan_from, terms_accepted_at,
-           payment_method_ready, payment_customer_ref, locale)
+           paid_plan_confirmed_at, locale)
          values ($1, $2, $3, 'Ring 1', '1010', 'Wien', $4, $5, $6, $7, $8, '2026-01-01', now(),
-           $9, $10, $11)`,
+           case when $9 then now() end, $10)`,
         [
           id,
           'business',
@@ -70,8 +71,7 @@ export function billingFixture(ops: Db) {
           setup.vatStatus ?? 'none',
           `billing-${id.slice(0, 8)}@example.test`,
           setup.plan ?? 'per_user',
-          setup.paymentReady ?? false,
-          setup.paymentReady ? `cus-${id.slice(0, 8)}` : null,
+          setup.paidPlanConfirmed ?? false,
           setup.locale ?? 'de',
         ],
       )

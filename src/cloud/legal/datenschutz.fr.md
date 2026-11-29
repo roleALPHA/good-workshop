@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-Version : 20 octobre 2026
+Version : 28 novembre 2026
 
 > Seule la version allemande de cette politique fait foi. Cette traduction est fournie à titre de compréhension.
 
@@ -37,7 +37,7 @@ Par ailleurs, le navigateur des personnes connectées conserve localement le cho
 - netcup GmbH, Allemagne — hébergement (sous-traitant)
 - Microsoft Ireland Operations Ltd., Irlande — envoi de courriels via Microsoft 365 (sous-traitant)
 - Odoo S.A., Belgique — comptabilité et facturation (sous-traitant)
-- Stripe Payments Europe Ltd., Irlande — traitement des paiements
+- Stripe Payments Europe Ltd., Irlande — traitement des paiements, lorsqu’une facture est réglée en ligne via le portail client
 - Commission européenne — vérification du numéro de TVA via VIES
 - Conseil fiscal et autorités, dans la mesure prévue par la loi
 

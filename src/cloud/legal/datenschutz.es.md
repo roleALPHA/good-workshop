@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Versión: 20 de octubre de 2026
+Versión: 28 de noviembre de 2026
 
 > Solo la versión alemana de esta política es jurídicamente vinculante. Esta traducción se ofrece para facilitar la comprensión.
 
@@ -37,7 +37,7 @@ Además, el navegador de las personas con sesión iniciada guarda localmente la 
 - netcup GmbH, Alemania — alojamiento (encargado del tratamiento)
 - Microsoft Ireland Operations Ltd., Irlanda — envío de correo mediante Microsoft 365 (encargado del tratamiento)
 - Odoo S.A., Bélgica — contabilidad y facturación (encargado del tratamiento)
-- Stripe Payments Europe Ltd., Irlanda — tramitación de pagos
+- Stripe Payments Europe Ltd., Irlanda — tramitación de pagos, cuando una factura se paga en línea a través del portal de clientes
 - Comisión Europea — comprobación del número de IVA mediante VIES
 - Asesoría fiscal y autoridades, en la medida en que lo exija la ley
 

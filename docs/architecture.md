@@ -51,8 +51,8 @@ identity, a share link, an authorization code or an OAuth token.
 **Suspended and read-only tenants.** `tenant.status = 'suspended'` is part of the community
 schema and now holds everywhere a credential is checked: web sessions and guest sessions join the
 tenant row, as the token resolvers always did, so a suspension signs everybody out at their next
-request. Read-only is cloud-only (`tenant_lifecycle`, for a trial that ran out or a payment that
-failed). It is enforced twice, on purpose: `assertWorkshopAccess` withholds every write
+request. Read-only is cloud-only (`tenant_lifecycle`, for a trial that ran out unconfirmed or an invoice
+that went unpaid). It is enforced twice, on purpose: `assertWorkshopAccess` withholds every write
 capability, so screens and MCP tools show a read view instead of an editor whose saves fail; and
 restrictive policies in `drizzle-cloud/sql/951_read_only.sql` refuse writes to library content in
 the database, whatever path they take. A cloud test fails when a tenant table is neither guarded
@@ -89,10 +89,15 @@ which the pricing page and billing both read.
 cloud builds only), as the operations role, one run at a time under an advisory lock. Usage is
 recorded by triggers on `member` and `workshop`, so every path that creates a workshop or switches
 a membership counts without knowing billing exists, and a tenant cannot shrink its own usage. A
-run closes the previous month into one `billing_period` per tenant, invoices it, waits for the
-announced collection date and collects; every step moves a period one state on with an update
-that names the state it expects, and the invoice reference is the idempotency key towards
-accounting and payments, so a repeated or interrupted run neither invoices nor charges twice.
+run closes the previous month into one `billing_period` per tenant, invoices it with a due date
+fourteen days out, and from then on asks the accounting system whether it is paid; every step
+moves a period one state on with an update that names the state it expects, and the invoice
+reference is the idempotency key towards accounting, so a repeated or interrupted run never
+invoices twice. **We do not collect.** The customer pays the invoice in the accounting system --
+by bank transfer, or online through its customer portal with whichever payment provider is set up
+there -- as roleALPHA's customers do. Nobody keeps a payment method with us, and there is no
+payment provider's webhook: the run reads the invoice's state back (`invoiceStatus`), in one
+question per two hundred open invoices, every ten minutes.
 **What a plan costs** is read from the accounting system, not kept in the code: the article has to
 carry the price there for the invoice anyway, and the second copy is the one that goes stale -- the
 registration page advertised one euro for a while after the price had gone to five. The billing
@@ -114,9 +119,13 @@ our problem, not theirs. What stays in `plans.ts` is what accounting does not kn
 month is counted by the day and a workshop once, when it is created.
 
 **The invoice document** is fetched after the invoice was sent and kept in `invoice_document`, so
-a workspace can download its own from `/admin/billing/rechnung/<month>`. A link into the
-accounting system's portal would either open for nobody but us or carry a token that works for
-anybody who has the link. Which document belongs to whom is decided by row level security, not by
+a workspace can download its own from `/admin/billing/rechnung/<month>`, also long after the
+invoice is paid. **Paying** is the accounting system's portal page for that one invoice: the
+worker keeps the link it returns (`billing_period.invoice_url`) and the billing page shows it as
+"pay now" while the invoice is open -- so the web container needs no key to accounting. The link
+carries an access token and works for whoever has it; it opens that one invoice and nothing else,
+only a workspace admin sees it, and it is never routed through the portal's login, which a
+customer without an account there could not get past. Which document belongs to whom is decided by row level security, not by
 the route: the query runs in the tenant's transaction and another workspace's month comes back as
 nothing. Fetching is its own step -- an invoice that went out but whose PDF could not be fetched
 is not a failed invoice.
@@ -125,7 +134,7 @@ is not a failed invoice.
 under `ops:vouchers`) makes them: a code, a percentage, optionally a date after which it can no
 longer be redeemed, a number of billed months it runs for and a number of workspaces that may
 redeem it -- each left empty means no limit, and a single-use code is a limit of one. A workspace
-admin redeems one on the billing page, next to the payment method, through
+admin redeems one on the billing page, where the paid plan is confirmed, through
 `app.cloud_redeem_voucher`; the application role cannot read the `voucher` table at all (blanket
 table grants meet a policy that matches nothing), so which codes exist is not something a
 workspace can list or find out by trying -- an unknown and a revoked code get the same answer.
@@ -141,37 +150,38 @@ an accounting adapter that honours `discountPercent`**: `issueInvoice` sends the
 adapter that ignored the field would send the full amount before the mismatch was noticed. The
 conformance suite has the discount cases that say so.
 
-Accounting and payments are ports (`src/cloud/billing/ports.ts`): the real adapters come from the
-private build through `@gw/billing-adapters`; every other build gets adapters that refuse, and the
-worker then only closes months and moves trials. The private build names its adapters with the
+Accounting is a port (`src/cloud/billing/ports.ts`): the real adapter comes from the private build
+through `@gw/billing-adapters`; every other build gets an adapter that refuses, and the worker
+then only closes months and moves trials. The private build names its adapters with the
 `GW_BILLING_ADAPTERS` build argument, which points at a file it copied into the build context;
-left empty, as every public build leaves it, the alias falls back to the adapters that refuse.
+left empty, as every public build leaves it, the alias falls back to the adapter that refuses.
 CI builds the cloud edition against a stub outside `src/` and checks that the stub is what ends
-up in the bundle, because a build that ignored the argument would silently ship adapters that
-cannot bill. The module answers two questions, not one: `configured` means invoicing and
-collection both work and is what the worker asks, while `paymentsConfigured` means only that a
-payment provider can open a hosted page for a payment method, which is what the billing page asks.
-The web container is deliberately the second without the first -- it holds a restricted payment key
-and no accounting key at all -- and while one flag answered both, a correctly configured production
-container told its customers that payments were not set up. What the adapters have to _do_ is stated once, as a suite
-(`src/cloud/billing/conformance/`) that runs against any implementation: here against the fake
-in the ordinary unit suite, and in the private build against Odoo and Stripe staging. So the
-first check of the promise is not the first invoice a customer receives. `GW_BILLING_MODE` is a dry run unless it is
-exactly `live`. Anything the run cannot decide -- a VAT number still pending, contradicting
-evidence, an invoice whose tax is not what was billed, an amount above the limit -- is held for an
-operator rather than guessed. The payment provider's webhook verifies and stores; the worker acts on stored events, once.
-Storing a payment method also marks the account as having one, in the same function, because
-that is not a decision but what the provider just said -- and a customer coming back from the
-hosted form to "no payment method yet" tries again.
+up in the bundle, because a build that ignored the argument would silently ship an adapter that
+cannot bill. `configured` says the accounting system can be reached with a key, and only the
+worker asks it; the web container holds no accounting key at all. What the adapter has to _do_ is
+stated once, as a suite (`src/cloud/billing/conformance/`) that runs against any implementation:
+here against the fake in the ordinary unit suite, and in the private build against Odoo staging.
+So the first check of the promise is not the first invoice a customer receives.
+`GW_BILLING_MODE` is a dry run unless it is exactly `live`. Anything the run cannot decide -- a VAT
+number still pending, contradicting evidence, an invoice whose tax is not what was billed, an
+amount above the limit, an invoice somebody cancelled in accounting -- is held for an operator
+rather than guessed. "Paid" means what it means for roleALPHA: settled in accounting, or covered in
+full by completed online payments; a payment merely on its way is still open.
 
 **A workspace's state in the cloud** is `tenant_lifecycle`: `trial`, `active`, `read_only` (trial
-over without a payment method, or payment failed), `payment_blocked` (a reminder that went
-unanswered), `paused` (an operator's decision; billing continues) and `deleting`.
+over without the admin confirming the paid plan, or an invoice a week overdue), `payment_blocked`
+(a reminder that went unanswered), `paused` (an operator's decision; billing continues) and
+`deleting`. The confirmation (`app.cloud_confirm_paid_plan`, recorded with who and when) is what a
+payment method used to stand for: paying by invoice needs nothing set up, but a workspace is not
+billed without somebody having said yes to it.
 
-The dunning ladder runs without anybody deciding anything, and comes back the same way: three
-failed charges make a workspace read-only and send the reminder § 5.4 asks for, two weeks later
-the access itself closes, and a payment that arrives -- on a retry or through a webhook months
-later -- reopens it. The blocked state is deliberately NOT `tenant.status = 'suspended'`, which
+The dunning ladder runs without anybody deciding anything, and comes back the same way: on the
+due date an unpaid invoice is `overdue` and the customer gets a friendly reminder, a week later
+the workspace turns read-only and gets the reminder § 5.4 asks for, two weeks after that the
+access itself closes, and a payment that arrives -- however late -- reopens it. Nothing is
+reminded or locked on a guess: when the accounting system cannot be asked, the step stops before
+it touches anybody, because an invoice paid yesterday must not cost a workspace because Odoo was
+down. A cancelled invoice is held for an operator and stops counting as owed. The blocked state is deliberately NOT `tenant.status = 'suspended'`, which
 signs everybody out: the contents are the customer's, we hold them as their processor, and an
 unpaid invoice is not a lien on them. So `app.cloud_tenant_access()` answers `export` there, the
 capability layer hands out `workshop.export` and nothing else, and the library keeps its rows

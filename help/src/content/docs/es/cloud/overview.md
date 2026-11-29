@@ -39,7 +39,7 @@ Cómo instalarlo tú mismo se explica en [Instalación](/es/self-hosting/install
 ## Lo que solo tiene la nube
 
 - **Facturación.** En **Administración** → **Facturación** ves, como administrador(a), el
-  plan, el consumo, el método de pago, las facturas y los cupones.
+  plan, el consumo, la continuación tras la prueba, las facturas y los cupones.
 - **Discover.** Una colección seleccionada de diseños de taller y piezas listos para usar, que
   adoptas en tus talleres en un solo paso.
 - **Soporte.** En el menú de la cuenta, **Soporte** abre un formulario que crea un ticket
@@ -55,7 +55,7 @@ funciona igual en ambas versiones.
 
 1. **Registrarse.** Creas un espacio de trabajo y lo pruebas 14 días gratis.
    → [Registro y periodo de prueba](/es/cloud/sign-up/)
-2. **Añadir método de pago.** Antes de que termine la prueba, para seguir trabajando sin
+2. **Confirmar el plan de pago.** Antes de que termine la prueba, para seguir trabajando sin
    interrupción. → [Precios y facturación](/es/cloud/pricing-and-billing/)
 3. **Facturación mensual.** Se factura a final de mes y la factura está en
    **Facturación**. → [Facturas](/es/cloud/invoices/)

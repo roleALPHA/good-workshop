@@ -1,6 +1,6 @@
 ---
 title: Precios y facturación
-description: Los dos modelos de facturación de la nube, el método de pago, el cambio de plan, la rescisión y qué significan los estados de un espacio de trabajo.
+description: Los dos modelos de facturación de la nube, la continuación tras la prueba, el cambio de plan, la rescisión y qué significan los estados de un espacio de trabajo.
 sidebar:
   order: 3
 ---
@@ -46,17 +46,23 @@ Los días de la prueba y los talleres creados durante la prueba no se facturan.
 Un cambio se aplica a partir del día 1 del mes siguiente. Hasta entonces aparece «A partir del
 mes que viene: …»; el mes en curso sigue con el modelo anterior.
 
-## El método de pago
+## Continuar después de la prueba
 
-Se paga con tarjeta, cobrada por el proveedor de pagos. Los datos de la tarjeta los introduces
-en su página; GoodWorkshop nunca los ve ni los guarda.
+Para que el espacio de trabajo siga funcionando después de la prueba, un administrador confirma
+el plan de pago. Para ello no registras ningún dato de pago: cada factura se paga por separado,
+por transferencia o en línea.
 
-1. En **Método de pago**, haz clic en **Añadir método de pago** (o más adelante en
-   **Cambiar método de pago**).
-2. Introduce tu tarjeta en la página del proveedor de pagos.
-3. Vuelves a la facturación. Allí aparece «Hay un método de pago registrado.»
+1. En **Después de la prueba**, haz clic en **Continuar con el plan de pago**.
+2. Después aparece «Plan de pago confirmado el …», y el aviso de la prueba debajo de la barra
+   superior desaparece.
 
-Justo debajo canjeas un [cupón](/es/cloud/vouchers/).
+Puedes confirmar en cualquier momento durante la prueba; aun así, solo se factura a partir de su
+final. También puedes hacerlo después: un espacio de trabajo que está en solo lectura solo
+porque terminó la prueba vuelve a estar **Activo** de inmediato. Mientras no esté confirmado,
+aparece «Aún sin confirmar.» y te lo recordamos por correo cuatro días y un día antes del final.
+
+Justo debajo canjeas un [cupón](/es/cloud/vouchers/). Un cupón del 100 % sin límite de tiempo
+sustituye a la confirmación.
 
 ## Los datos de facturación
 
@@ -65,22 +71,22 @@ el **Correo de facturación**, al que se envían las facturas y los avisos sobre
 cambios se guardan con **Guardar**; GoodWorkshop comprueba los números de IVA en el registro
 europeo VIES.
 
-Se factura mensualmente a mes vencido, y el cobro se hace como pronto dos días después de la
-factura. Más detalles en [Facturas](/es/cloud/invoices/).
+Se factura mensualmente a mes vencido. Cada factura se paga en un plazo de 14 días, por
+transferencia o en línea con **Pagar ahora**. Más detalles en [Facturas](/es/cloud/invoices/).
 
 ## Los estados de un espacio de trabajo
 
 En **Facturación** aparece el estado; debajo de la barra superior, todos ven un aviso al
 respecto.
 
-| Estado                | Aviso debajo de la barra superior                | Qué significa                                                                                           | Cómo continuar                                                                                                              |
-| --------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Prueba hasta el …** | «Prueba: quedan … días.»                         | Todo funciona, gratis.                                                                                  | Al terminar, con método de pago **Activo**; sin él, **Solo lectura**.                                                       |
-| **Activo**            | ninguno                                          | Todo funciona.                                                                                          | –                                                                                                                           |
-| **Solo lectura**      | «se puede leer y exportar, pero no modificar.»   | La prueba terminó sin método de pago, o una factura no se pudo cobrar ni siquiera tras los reintentos.  | Tras la prueba: añadir un método de pago. Con una factura pendiente: resolver el pago; recibirás un recordatorio con plazo. |
-| bloqueado             | «… bloqueado por una factura pendiente.»         | Tras el recordatorio de pago no llegó ningún pago en 14 días. Exportar sigue siendo posible.            | En cuanto llega el pago, todo continúa por sí solo.                                                                         |
-| **En pausa**          | «El contenido se puede leer, pero no modificar.» | Hemos detenido el espacio de trabajo.                                                                   | Escribe al [soporte](/es/troubleshooting/support/).                                                                         |
-| **Se eliminará el …** | «… se eliminará el …»                            | Se ha solicitado la eliminación o el contrato ha terminado. Leer y exportar es posible hasta esa fecha. | Hasta entonces, **Anular eliminación** la detiene, también tras una rescisión.                                              |
+| Estado                                  | Aviso debajo de la barra superior                | Qué significa                                                                                           | Cómo continuar                                                                                                                                                                     |
+| --------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Prueba hasta el …**                   | «Prueba: quedan … días.»                         | Todo funciona, gratis.                                                                                  | Al terminar, **Activo** si el plan de pago está confirmado o hay un cupón del 100 % sin límite de tiempo; si no, **Solo lectura**.                                                 |
+| **Activo**                              | ninguno                                          | Todo funciona.                                                                                          | –                                                                                                                                                                                  |
+| **Solo lectura**                        | «se puede leer y exportar, pero no modificar.»   | La prueba terminó sin confirmación, o una factura lleva más de una semana vencida.                      | Tras la prueba: hacer clic en **Continuar con el plan de pago**. Con una factura vencida: pagarla con **Pagar ahora** o por transferencia; recibirás un aviso de impago con plazo. |
+| **Bloqueado por una factura pendiente** | «… bloqueado por una factura pendiente.»         | Tras el aviso de impago no llegó ningún pago en 14 días. Exportar sigue siendo posible.                 | En cuanto llega el pago, todo continúa por sí solo.                                                                                                                                |
+| **En pausa**                            | «El contenido se puede leer, pero no modificar.» | Hemos detenido el espacio de trabajo.                                                                   | Escribe al [soporte](/es/troubleshooting/support/).                                                                                                                                |
+| **Se eliminará el …**                   | «… se eliminará el …»                            | Se ha solicitado la eliminación o el contrato ha terminado. Leer y exportar es posible hasta esa fecha. | Hasta entonces, **Anular eliminación** la detiene, también tras una rescisión.                                                                                                     |
 
 :::tip
 También en solo lectura, bloqueado o antes de la eliminación puedes

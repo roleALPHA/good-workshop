@@ -56,8 +56,9 @@ export async function contractTransitions(db: Db, options: RunOptions) {
 export async function trialTransitions(db: Db, options: RunOptions) {
   const { rows } = await db.query(
     `select l.tenant_id, l.trial_ends_at, b.billing_email, b.locale, b.reminders_sent,
-            -- A card, or a voucher that means there is never anything to charge.
-            (b.payment_method_ready or app.voucher_free_for_good(l.tenant_id)) as carried
+            -- An admin confirmed the paid plan, or a voucher means there is
+            -- never anything to invoice.
+            (b.paid_plan_confirmed_at is not null or app.voucher_free_for_good(l.tenant_id)) as carried
        from tenant_lifecycle l join billing_account b on b.tenant_id = l.tenant_id
       where l.state = 'trial' and l.trial_ends_at is not null`,
   )

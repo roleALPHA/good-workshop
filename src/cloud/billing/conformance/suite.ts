@@ -3,22 +3,16 @@ import { PLAN_KEYS, type PlanKey } from '../plans'
 import { implausible } from '../invoicing'
 import { discountedNetCents, netCents } from '../usage'
 import { AUSTRIAN_VAT_RATE, type TaxTreatment } from '../../tax/treatment'
-import type {
-  BillingAdapters,
-  BillingCustomer,
-  InvoicingPort,
-  PaymentEvent,
-  PaymentPort,
-} from '../ports'
+import type { BillingAdapters, BillingCustomer, InvoicingPort } from '../ports'
 
 /**
- * What an accounting system and a payment provider have to do, as a test suite
- * anybody can point at their implementation.
+ * What an accounting system has to do, as a test suite anybody can point at
+ * their implementation.
  *
  * The real adapters live in the private cloud build; this repository has the
  * contract (../ports.ts) and a fake. Between the two sat an assumption nobody
  * had written down: every database test in run.cloud.db.test.ts believes the
- * fake, and the first time the promise is checked against Odoo and Stripe would
+ * fake, and the first time the promise is checked against Odoo would
  * otherwise be the first invoice a customer receives.
  *
  * So the promise is a suite, and it runs twice: here against the fake, and in
@@ -40,12 +34,18 @@ export type ConformanceTarget = {
   ref: (suffix: string) => string
   /** A customer the system accepts. The suite sets country and VAT id itself. */
   customer: (overrides?: Partial<BillingCustomer>) => BillingCustomer
-  /** A signed event body from the provider's own test tooling. */
-  webhook?: { body: string; signature: string; expect: PaymentEvent }
+  /**
+   * Settles an invoice in full the way a customer's payment would, through the
+   * system's own tooling -- the port has no way to pay, by design. Without it
+   * the suite cannot see an invoice turn paid and skips that case.
+   */
+  settle?: (invoiceId: string) => Promise<void>
+  /** Cancels an invoice there, as an accountant would. Skipped without it. */
+  cancel?: (invoiceId: string) => Promise<void>
   /** An accounting system does not render a PDF in a millisecond; a fake does. */
   documentTimeoutMs?: number
   /** What this target can do. What it cannot is skipped, never faked green. */
-  can?: { charge?: boolean; documents?: boolean; setup?: boolean }
+  can?: { documents?: boolean }
   cleanup?: () => Promise<void>
 }
 
@@ -58,7 +58,6 @@ export type ConformanceTarget = {
  */
 const COVERED: {
   invoicing: Record<keyof InvoicingPort, string>
-  payments: Record<keyof PaymentPort, string>
 } = {
   invoicing: {
     planPrice: 'answers in whole cents for every plan',
@@ -66,12 +65,7 @@ const COVERED: {
     findInvoice: 'finds what issueInvoice issued, and nothing else',
     issueInvoice: 'computes net, tax and gross the way the run expects',
     invoiceDocument: 'is null until there is a document, then a PDF',
-    recordPayment: 'books a payment against the invoice it belongs to',
-  },
-  payments: {
-    createSetupSession: 'hands out a hosted page and a customer reference',
-    charge: 'charges once per idempotency key',
-    parseWebhook: 'refuses anything whose signature does not verify',
+    invoiceStatus: 'reports a new invoice as open and leaves unknown ones out',
   },
 }
 
@@ -113,7 +107,7 @@ const DISCOUNTS: [quantity: number, unitNetCents: number, percent: number][] = [
 
 export function describeBillingAdapters(target: ConformanceTarget): void {
   const { adapters, ref, customer } = target
-  const can = { charge: true, documents: true, setup: true, ...target.can }
+  const can = { documents: true, ...target.can }
   const line = (quantity: number, unitNetCents: number, plan: PlanKey = 'per_user') => ({
     description: `GoodWorkshop — conformance, ${quantity} × ${unitNetCents}`,
     quantity,
@@ -155,7 +149,7 @@ export function describeBillingAdapters(target: ConformanceTarget): void {
         ref: reference,
         lines: [line(1, 500)],
         tax: domestic,
-        collectedAfter: new Date(Date.now() + 2 * 86_400_000),
+        dueOn: new Date(Date.now() + 14 * 86_400_000),
         locale: 'de',
       })
 
@@ -178,13 +172,13 @@ export function describeBillingAdapters(target: ConformanceTarget): void {
         ref: reference,
         lines: [line(1, 500)],
         tax: domestic,
-        collectedAfter: new Date(Date.now() + 2 * 86_400_000),
+        dueOn: new Date(Date.now() + 14 * 86_400_000),
         locale: 'de' as const,
       }
       const first = await adapters.invoicing.issueInvoice(input)
 
-      // Either answer is safe. A second invoice number is not: the run would
-      // collect twice, and the customer would have two documents for one month.
+      // Either answer is safe. A second invoice number is not: the customer
+      // would be asked to pay twice, and the customer would have two documents for one month.
       let second: { number: string } | null = null
       try {
         second = await adapters.invoicing.issueInvoice(input)
@@ -204,7 +198,7 @@ export function describeBillingAdapters(target: ConformanceTarget): void {
           ref: ref(`amount-${quantity}-${unitNetCents}`),
           lines: [line(quantity, unitNetCents)],
           tax: domestic,
-          collectedAfter: new Date(Date.now() + 2 * 86_400_000),
+          dueOn: new Date(Date.now() + 14 * 86_400_000),
           locale: 'de',
         })
 
@@ -229,7 +223,7 @@ export function describeBillingAdapters(target: ConformanceTarget): void {
           ref: ref(`discount-${quantity}-${unitNetCents}-${percent}`),
           lines: [{ ...line(quantity, unitNetCents), discountPercent: percent }],
           tax: domestic,
-          collectedAfter: new Date(Date.now() + 2 * 86_400_000),
+          dueOn: new Date(Date.now() + 14 * 86_400_000),
           locale: 'de',
         })
 
@@ -254,7 +248,7 @@ export function describeBillingAdapters(target: ConformanceTarget): void {
         ref: ref(`tax-${name.replace(/\s/g, '-')}`),
         lines: [line(2, 500)],
         tax,
-        collectedAfter: new Date(Date.now() + 2 * 86_400_000),
+        dueOn: new Date(Date.now() + 14 * 86_400_000),
         locale: where === AT ? 'de' : 'en',
       })
 
@@ -278,7 +272,7 @@ export function describeBillingAdapters(target: ConformanceTarget): void {
         ref: ref('document'),
         lines: [line(1, 500)],
         tax: domestic,
-        collectedAfter: new Date(Date.now() + 2 * 86_400_000),
+        dueOn: new Date(Date.now() + 14 * 86_400_000),
         locale: 'de',
       })
 
@@ -294,81 +288,49 @@ export function describeBillingAdapters(target: ConformanceTarget): void {
       expect(new TextDecoder().decode(document!.bytes.slice(0, 5))).toBe('%PDF-')
     })
 
-    it(COVERED.invoicing.recordPayment, async () => {
+    const issue = async (suffix: string) => {
       const customerRef = await adapters.invoicing.upsertCustomer(customer(AT))
-      const invoice = await adapters.invoicing.issueInvoice({
+      return adapters.invoicing.issueInvoice({
         customerRef,
-        ref: ref('paid'),
+        ref: ref(suffix),
         lines: [line(1, 500)],
         tax: domestic,
-        collectedAfter: new Date(Date.now() + 2 * 86_400_000),
+        dueOn: new Date(Date.now() + 14 * 86_400_000),
         locale: 'de',
       })
-      await expect(
-        adapters.invoicing.recordPayment({
-          invoiceId: invoice.id,
-          amountCents: invoice.grossCents,
-          paidAt: new Date(),
-          paymentRef: ref('payment'),
-        }),
-      ).resolves.toBeUndefined()
-    })
-  })
+    }
 
-  describe(`${target.name} as a payment provider`, () => {
-    it.skipIf(!can.setup)(COVERED.payments.createSetupSession, async () => {
-      const session = await adapters.payments.createSetupSession({
-        tenantId: '0198a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
-        customerRef: null,
-        email: 'setup@example.test',
-        returnUrl: 'https://goodworkshop.example/admin/billing',
-      })
-      // Card details never touch us; the only way there is a hosted page.
-      expect(session.url).toMatch(/^https:/)
-      expect(session.customerRef).toBeTruthy()
+    it('hands out a portal link the customer can open without an account', async () => {
+      const invoice = await issue('pay-link')
+      // Shown to the workspace admin as "pay now". A link through the login
+      // form strands a customer who has no account there.
+      expect(invoice.payUrl).not.toBeNull()
+      expect(invoice.payUrl).toMatch(/^https?:\/\//)
+      expect(invoice.payUrl).not.toMatch(/\/web\/login/)
     })
 
-    it.skipIf(!can.charge)(COVERED.payments.charge, async () => {
-      const key = ref('charge')
-      const input = {
-        customerRef: (
-          await adapters.payments.createSetupSession({
-            tenantId: '0198a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
-            customerRef: null,
-            email: 'charge@example.test',
-            returnUrl: 'https://goodworkshop.example/admin/billing',
-          })
-        ).customerRef,
-        amountCents: 1200,
-        idempotencyKey: key,
-        description: 'GoodWorkshop conformance',
-      }
-
-      const first = await adapters.payments.charge(input)
-      expect(['succeeded', 'processing', 'failed']).toContain(first.status)
-      if (first.status === 'failed') expect(first.reason).toBeTruthy()
-
-      // The run retries a charge it is not sure about. Without this the
-      // customer is debited once per retry.
-      const again = await adapters.payments.charge(input)
-      expect(again.paymentRef).toBe(first.paymentRef)
-
-      const other = await adapters.payments.charge({ ...input, idempotencyKey: ref('charge-2') })
-      expect(other.paymentRef).not.toBe(first.paymentRef)
+    it(COVERED.invoicing.invoiceStatus, async () => {
+      const invoice = await issue('status-open')
+      const unknown = ref('no-such-invoice')
+      const statuses = await adapters.invoicing.invoiceStatus([invoice.id, unknown])
+      // Nobody has paid yet: anything else would open a workspace for nothing.
+      expect(statuses).toEqual([{ id: invoice.id, state: 'open', paidAt: null }])
+      expect(await adapters.invoicing.invoiceStatus([])).toEqual([])
     })
 
-    it(COVERED.payments.parseWebhook, () => {
-      const body = target.webhook?.body ?? JSON.stringify({ id: 'evt_1', type: 'ignored' })
-      expect(adapters.payments.parseWebhook(body, null)).toBeNull()
-      expect(adapters.payments.parseWebhook(body, 'not-a-signature')).toBeNull()
+    it.skipIf(!target.settle)('reports an invoice paid once it is settled in full', async () => {
+      const invoice = await issue('status-paid')
+      await target.settle!(invoice.id)
+      const [status] = await adapters.invoicing.invoiceStatus([invoice.id])
+      expect(status).toMatchObject({ id: invoice.id, state: 'paid' })
+      expect(status!.paidAt).toBeInstanceOf(Date)
     })
 
-    it.skipIf(!target.webhook)('reads an event whose signature verifies', () => {
-      const { body, signature, expect: event } = target.webhook!
-      expect(adapters.payments.parseWebhook(body, signature)).toEqual(event)
-      // The same signature over a different body must not verify, or the
-      // signature is checked against nothing.
-      expect(adapters.payments.parseWebhook(`${body} `, signature)).not.toEqual(event)
+    it.skipIf(!target.cancel)('reports a cancelled invoice as cancelled', async () => {
+      const invoice = await issue('status-cancelled')
+      await target.cancel!(invoice.id)
+      const [status] = await adapters.invoicing.invoiceStatus([invoice.id])
+      expect(status).toMatchObject({ id: invoice.id, state: 'cancelled', paidAt: null })
     })
   })
 

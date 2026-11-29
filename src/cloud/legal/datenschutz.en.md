@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Version: 20 October 2026
+Version: 28 November 2026
 
 > Only the German version of this policy is legally binding. This translation is provided for understanding.
 
@@ -37,7 +37,7 @@ In addition, the browser of a signed-in person stores the choice between a light
 - netcup GmbH, Germany — hosting (processor)
 - Microsoft Ireland Operations Ltd., Ireland — sending e-mail via Microsoft 365 (processor)
 - Odoo S.A., Belgium — accounting and invoicing (processor)
-- Stripe Payments Europe Ltd., Ireland — payment processing
+- Stripe Payments Europe Ltd., Ireland — payment processing, when an invoice is paid online through the customer portal
 - European Commission — VAT number check via VIES
 - Tax advisors and authorities, where required by law
 

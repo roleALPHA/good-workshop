@@ -8,10 +8,10 @@ import { readBillingOverview } from '@/cloud/workspace/account'
 import { DELETION_GRACE_DAYS } from '@/cloud/billing/plans'
 import {
   CancelPanel,
+  ContinuePanel,
   DeletePanel,
   DetailsPanel,
   InvoicesPanel,
-  PaymentPanel,
   PlanPanel,
 } from './billing-panels'
 import { VoucherForm } from './voucher-form'
@@ -54,9 +54,9 @@ export default async function BillingPage() {
         </p>
       </div>
       <PlanPanel overview={overview} />
-      <PaymentPanel ready={overview.paymentMethodReady}>
+      <ContinuePanel confirmedAt={overview.paidPlanConfirmedAt?.toISOString() ?? null}>
         <VoucherForm voucher={overview.voucher} />
-      </PaymentPanel>
+      </ContinuePanel>
       <DetailsPanel overview={overview} />
       <InvoicesPanel invoices={overview.invoices} />
       {/* Once a deletion is under way there is nothing left to give notice

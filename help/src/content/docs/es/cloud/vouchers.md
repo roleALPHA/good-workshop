@@ -15,12 +15,12 @@ damos nosotros, por ejemplo en una promoción.
 
 ## Canjear un cupón
 
-El código se introduce donde está también el método de pago.
+El código se introduce en la sección **Después de la prueba**.
 
 1. Abre el menú de la cuenta arriba a la derecha y, en **Administración**, elige
    **Facturación**.
-2. En **Método de pago**, escribe tu código en el campo **Código de cupón**. Da igual si usas
-   mayúsculas o minúsculas.
+2. En **Después de la prueba**, escribe tu código en el campo **Código de cupón**. Da igual
+   si usas mayúsculas o minúsculas.
 3. Haz clic en **Canjear**.
 
 Un cupón se aplica a tus facturas a partir del mes en que lo canjeas. Después, en lugar del
@@ -37,11 +37,11 @@ El porcentaje y la duración dependen de cada cupón. Se fijan al canjearlo y ya
 después.
 
 :::tip
-Solo un cupón del 100 % sin límite de tiempo sustituye al método de pago: entonces nunca hay
-nada que cobrar, la prueba pasa a **Activo** sin tarjeta y el aviso de la prueba desaparece.
-Cualquier otro cupón no lo sustituye, ni siquiera uno del 100 % durante tres meses. En ese caso,
-añade un método de pago antes de que termine la prueba; si no, el espacio de trabajo pasa a
-solo lectura.
+Solo un cupón del 100 % sin límite de tiempo sustituye a la confirmación del plan de pago:
+entonces nunca hay nada que facturar, la prueba pasa a **Activo** sin confirmación y el aviso de
+la prueba desaparece. Cualquier otro cupón no la sustituye, ni siquiera uno del 100 % durante
+tres meses. En ese caso, haz clic en **Continuar con el plan de pago** antes de que termine la
+prueba; si no, el espacio de trabajo pasa a solo lectura.
 :::
 
 ## Cómo se cuentan los meses

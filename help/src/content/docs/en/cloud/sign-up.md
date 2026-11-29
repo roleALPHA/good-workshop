@@ -63,27 +63,27 @@ telling you that the address already exists.
 The trial lasts **14 days from confirmation**. During that time you can use everything without
 restriction, and you can invite colleagues too. Nothing that happens during the trial is charged.
 
-Below the header it says how many days are left, for example “Trial: 9 days left.” – until a
-payment method is on file; from then on the end of the trial is nothing to watch out for. Under
-**Billing** you see the exact day: **Trial until …**
+Below the header it says how many days are left, for example “Trial: 9 days left.” – until an
+admin has confirmed the paid plan; from then on the end of the trial is nothing to watch out for.
+Under **Billing** you see the exact day: **Trial until …**
 
-If you have added neither a payment method nor an unlimited 100% [voucher](/en/cloud/vouchers/),
-we remind you by e-mail at the billing e-mail address:
+If you haven't confirmed the paid plan and haven't redeemed an unlimited 100%
+[voucher](/en/cloud/vouchers/) either, we remind you by e-mail at the billing e-mail address:
 four days and one day before the end.
 
 ## After the trial
 
-| You have …                 | Then …                                                                             |
-| -------------------------- | ---------------------------------------------------------------------------------- |
-| added a payment method     | everything continues without interruption. Billing starts at the end of the trial. |
-| an unlimited 100% voucher  | everything continues without interruption, without a card too.                     |
-| not added a payment method | the workspace becomes read-only: reading and exporting work, changing does not.    |
+| You have …                | Then …                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| confirmed the paid plan   | everything continues without interruption. Billing starts at the end of the trial. |
+| an unlimited 100% voucher | everything continues without interruption, without a confirmation too.             |
+| not confirmed it          | the workspace becomes read-only: reading and exporting work, changing does not.    |
 
-A read-only workspace isn't lost. As soon as an admin clicks **Add payment method** under
-**Billing** and adds a card, everything continues.
+A read-only workspace isn't lost. As soon as an admin clicks **Continue with the paid plan**
+under **Billing**, it is **Active** again at once.
 
 :::tip
-Add the payment method during the trial already. You're still only charged from its end.
+Confirm the paid plan during the trial already. You're still only charged from its end.
 :::
 
 ## See also

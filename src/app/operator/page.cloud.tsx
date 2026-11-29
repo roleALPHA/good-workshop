@@ -122,11 +122,11 @@ export default async function OperatorHome({
                     tenant.heldPeriods
                       ? t('tenants.held', { count: String(tenant.heldPeriods) })
                       : null,
-                    tenant.failedPeriods
-                      ? t('tenants.failed', { count: String(tenant.failedPeriods) })
+                    tenant.overduePeriods
+                      ? t('tenants.overdue', { count: String(tenant.overduePeriods) })
                       : null,
-                    !tenant.paymentMethodReady && tenant.state !== 'trial'
-                      ? t('tenants.noPayment')
+                    !tenant.paidPlanConfirmed && tenant.state !== 'trial'
+                      ? t('tenants.notConfirmed')
                       : null,
                   ]
                     .filter(Boolean)

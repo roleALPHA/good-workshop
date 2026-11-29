@@ -306,8 +306,7 @@ jobs:
       - name: Cloud edition, two tenants
         run: pnpm test:db:cloud
 
-      # The private cloud image builds with its own accounting and payment
-      # adapters, copied into the build context and named by
+      # The private cloud image builds with its own accounting adapter, copied into the build context and named by
       # GW_BILLING_ADAPTERS. That path is the only way in; a build that quietly
       # ignored it would ship the adapters that refuse to bill, and nobody would
       # notice until the first invoice was due. The stub stands in for the
@@ -322,7 +321,6 @@ jobs:
             throw new BillingUnavailableError()
           }
           export const configured = false
-          export const paymentsConfigured = false
           export const adapters: BillingAdapters = {
             invoicing: {
               planPrice: refuse,
@@ -330,12 +328,7 @@ jobs:
               findInvoice: refuse,
               issueInvoice: refuse,
               invoiceDocument: refuse,
-              recordPayment: refuse,
-            },
-            payments: {
-              charge: refuse,
-              createSetupSession: refuse,
-              parseWebhook: () => {
+              invoiceStatus: async () => {
                 throw new Error('adapters-from-the-private-build')
               },
             },
@@ -376,7 +369,6 @@ jobs:
           test -e .next/server/app/operator/api/oauth/token/route.js
           test -e .next/server/app/operator/api/oauth/register/route.js
           test -e .next/server/app/operator/api/oauth/revoke/route.js
-          test -e ".next/server/app/api/billing/webhook/route.js"
           grep -q "adapters-from-the-private-build" dist/billing-worker.mjs
 
   build:

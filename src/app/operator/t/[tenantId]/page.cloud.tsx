@@ -36,7 +36,7 @@ export default async function OperatorTenant({
     [t('detail.deleteAfter'), date(tenant.deleteAfter)],
     [t('detail.plan'), tenant.plan ? t(`plan.${tenant.plan as 'per_user'}`) : '–'],
     [t('detail.country'), `${tenant.country ?? '–'} · ${tenant.vatStatus ?? '–'}`],
-    [t('detail.payment'), tenant.paymentMethodReady ? t('detail.yes') : t('detail.no')],
+    [t('detail.paidPlan'), tenant.paidPlanConfirmed ? t('detail.yes') : t('detail.no')],
     [t('tenants.members'), String(tenant.members)],
     [t('tenants.workshops'), String(tenant.workshops)],
     [t('tenants.created'), date(tenant.createdAt)],

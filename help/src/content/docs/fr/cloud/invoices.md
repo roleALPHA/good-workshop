@@ -25,14 +25,28 @@ Le prix appliqué est celui en vigueur au début du mois facturé. Un changement
 prend effet que plus tard ne modifie pas une facture en cours. Les limites de mois sont des
 jours civils à Vienne, où la facture est émise.
 
-La facture indique la date à laquelle le montant est prélevé via ton moyen de paiement. Au
-moins deux jours séparent la facture du prélèvement. La facture est en allemand si l'espace de
-travail a été enregistré en allemand, sinon en anglais.
+La facture est envoyée par e-mail à l'**E-mail de facturation** et est payable sous 14 jours à
+compter de sa date ; l'échéance figure sur la facture et sous **Facturation**. La facture est en
+allemand si l'espace de travail a été enregistré en allemand, sinon en anglais.
 
 :::tip
 Si un mois revient à zéro euro – par exemple parce qu'un bon le couvre entièrement –, il n'y a
 pas de facture pour ce mois.
 :::
+
+## Payer une facture
+
+Tu as deux possibilités :
+
+- **Par virement** sur le compte indiqué sur la facture, avec le numéro de facture en référence.
+- **En ligne :** sous **Factures**, clique sur **Payer maintenant** à côté de la facture à
+  payer. La page de paiement de cette facture s'ouvre ; tu y paies par exemple par carte, PayPal
+  ou prélèvement SEPA. Le paiement est traité par Stripe. Un prélèvement met quelques jours
+  ouvrés bancaires avant de compter comme payé.
+
+GoodWorkshop ne voit ni n'enregistre jamais de données de paiement. Environ dix minutes après la
+comptabilisation du paiement, la facture passe à **payée**. Un virement ne compte qu'une fois
+arrivé et rapproché de la facture.
 
 ## Télécharger une facture
 
@@ -51,26 +65,29 @@ pendant la période d'essai et le premier mois qui suit.
 
 ## Ce que signifie le statut
 
-| Statut                      | Signification                                                                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **en préparation**          | Le mois est calculé, la facture est en cours d'émission.                                                              |
-| **en vérification**         | La facture attend une clarification avant d'être émise – par exemple quand un numéro de TVA n'a pas pu être confirmé. |
-| **émise**                   | La facture est émise, le prélèvement est imminent.                                                                    |
-| **en cours de prélèvement** | Le montant est en train d'être débité.                                                                                |
-| **payée**                   | Terminé.                                                                                                              |
-| **paiement échoué**         | Le prélèvement n'a pas abouti. Nous réessayons et t'écrivons.                                                         |
+| Statut              | Signification                                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **en préparation**  | Le mois est calculé, la facture est en cours d'émission.                                                              |
+| **en vérification** | La facture attend une clarification avant d'être émise – par exemple quand un numéro de TVA n'a pas pu être confirmé. |
+| **à payer**         | La facture est émise et pas encore payée. À côté figurent « échéance le … » et **Payer maintenant**.                  |
+| **en retard**       | L'échéance est passée sans que le paiement soit arrivé. **Payer maintenant** figure toujours à côté.                  |
+| **payée**           | Terminé.                                                                                                              |
 
-## Quand un prélèvement échoue
+## Quand une facture est en retard
 
-Nous t'écrivons à l'**E-mail de facturation** et réessayons au bout de trois jours, puis de
-nouveau sept jours plus tard. Vérifie ta carte entre-temps et change-la si nécessaire avec
-**Changer de moyen de paiement**.
+Si une facture n'est toujours pas payée à son échéance, elle passe **en retard**, et nous
+envoyons un rappel de paiement aimable à l'**E-mail de facturation**. Si elle a croisé ton
+paiement, tout va bien.
 
-Si la dernière tentative échoue aussi, l'espace de travail passe en lecture seule et tu reçois
-un rappel de paiement avec un délai. Si rien n'arrive d'ici là, l'accès est bloqué. Tes
-contenus sont conservés dans tous les cas et restent exportables ; dès que le paiement arrive,
-tout reprend de lui-même. Les détails figurent dans
-[Tarifs et facturation](/fr/cloud/pricing-and-billing/).
+| Quand                                       | Ce qui se passe                                                                         |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| à l'échéance                                | La facture passe **en retard** ; tu reçois un rappel de paiement.                       |
+| 7 jours après l'échéance, toujours impayée  | L'espace de travail passe en **Lecture seule**, et tu reçois une relance avec un délai. |
+| 14 jours après la relance, toujours impayée | L'accès est bloqué. L'export reste possible.                                            |
+
+Tes contenus sont conservés dans tous les cas et restent exportables. Dès que le paiement arrive,
+tout se rouvre de lui-même. Une facture que nous avons annulée n'est plus due. Les détails
+figurent dans [Tarifs et facturation](/fr/cloud/pricing-and-billing/).
 
 ## Corriger les coordonnées de facturation
 

@@ -68,28 +68,28 @@ tout utiliser, sans restriction, et inviter aussi tes collègues. Rien de ce qui
 pendant la période d'essai n'est facturé.
 
 Sous l'en-tête, tu vois combien de jours il reste, par exemple « Essai : encore 9 jours. » –
-jusqu'à ce qu'un moyen de paiement soit enregistré ; la fin de l'essai n'est alors plus rien à
-surveiller.
+jusqu'à ce qu'un admin ait confirmé la formule payante ; la fin de l'essai n'est alors plus rien
+à surveiller.
 Sous **Facturation**, la date exacte est indiquée : **Essai jusqu’au …**
 
-Si tu n'as enregistré ni moyen de paiement ni [bon](/fr/cloud/vouchers/) de 100 % sans limite de
-durée, nous te le rappelons par e-mail à
+Si tu n'as ni confirmé la formule payante ni utilisé de [bon](/fr/cloud/vouchers/) de 100 % sans
+limite de durée, nous te le rappelons par e-mail à
 l'adresse e-mail de facturation : quatre jours et un jour avant la fin.
 
 ## Après la période d'essai
 
 | Tu as …                              | Alors …                                                                                     |
 | ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| enregistré un moyen de paiement      | tout continue sans interruption. La facturation commence à la fin de la période d'essai.    |
-| un bon de 100 % sans limite de durée | tout continue sans interruption, même sans carte.                                           |
-| pas enregistré de moyen de paiement  | l'espace de travail passe en lecture seule : lecture et export possibles, modification non. |
+| confirmé la formule payante          | tout continue sans interruption. La facturation commence à la fin de la période d'essai.    |
+| un bon de 100 % sans limite de durée | tout continue sans interruption, même sans confirmation.                                    |
+| pas confirmé                         | l'espace de travail passe en lecture seule : lecture et export possibles, modification non. |
 
 Un espace de travail en lecture seule n'est pas perdu. Dès qu'un admin clique sous
-**Facturation** sur **Ajouter un moyen de paiement** et enregistre une carte, tout reprend.
+**Facturation** sur **Continuer avec la formule payante**, il repasse aussitôt en **Actif**.
 
 :::tip
-Enregistre le moyen de paiement dès la période d'essai. La facturation ne commence de toute
-façon qu'à sa fin.
+Confirme la formule payante dès la période d'essai. La facturation ne commence de toute façon
+qu'à sa fin.
 :::
 
 ## Voir aussi

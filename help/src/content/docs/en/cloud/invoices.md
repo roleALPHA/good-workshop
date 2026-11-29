@@ -10,7 +10,7 @@ This page applies only to GoodWorkshop Cloud. Only admins see invoices.
 :::
 
 GoodWorkshop Cloud bills monthly, in arrears. There is one invoice for each month; all of them
-are collected under **Billing**.
+are gathered under **Billing**.
 
 ## When the invoice comes
 
@@ -25,14 +25,29 @@ The price that applied at the start of the billed month is used. A price change 
 effect later doesn't change an invoice in progress. Month boundaries are calendar days in Vienna,
 where the invoice is issued.
 
-The invoice names the day on which the amount will be collected via your payment method. There
-are at least two days between the invoice and the collection. The invoice is in German if the
-workspace was registered in German, otherwise in English.
+The invoice is sent by e-mail to the **Billing e-mail** and is payable within 14 days of the
+invoice date; the due date is on the invoice and under **Billing**. The invoice is in German if
+the workspace was registered in German, otherwise in English.
 
 :::tip
 If a month comes to zero euros – for example because a voucher covers it completely – there is no
 invoice for it.
 :::
+
+## Pay an invoice
+
+There are two ways:
+
+- **By bank transfer** to the account named on the invoice, with the invoice number as the
+  payment reference.
+- **Online:** under **Invoices**, click **Pay now** next to the open invoice. This opens the
+  payment page for that one invoice, where you pay by card, PayPal or SEPA direct debit, for
+  example. Stripe processes the payment. A direct debit takes a few banking days before it counts
+  as paid.
+
+GoodWorkshop never sees or stores payment details. About ten minutes after the payment has been
+booked, the invoice shows as **paid**. A bank transfer only counts once it has arrived and been
+matched to the invoice.
 
 ## Download an invoice
 
@@ -49,25 +64,28 @@ first month after it.
 
 ## What the status means
 
-| Status              | Meaning                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **being prepared**  | The month has been calculated, and the invoice is being issued.                                                                 |
-| **under review**    | The invoice is waiting for something to be clarified before it is issued – for example when a VAT number couldn't be confirmed. |
-| **issued**          | The invoice has been issued, and the collection is coming up.                                                                   |
-| **being collected** | The amount is being debited right now.                                                                                          |
-| **paid**            | Done.                                                                                                                           |
-| **payment failed**  | The collection didn't work. We'll try again and write to you.                                                                   |
+| Status             | Meaning                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| **being prepared** | The month has been calculated, and the invoice is being issued.                                                                 |
+| **under review**   | The invoice is waiting for something to be clarified before it is issued – for example when a VAT number couldn't be confirmed. |
+| **open**           | The invoice has been issued and isn't paid yet. Next to it are “due …” and **Pay now**.                                         |
+| **overdue**        | The due date has passed without the payment arriving. **Pay now** is still next to it.                                          |
+| **paid**           | Done.                                                                                                                           |
 
-## When a collection fails
+## When an invoice is overdue
 
-We write to you at the **Billing e-mail** and try again after three days and then after another
-seven days. In the meantime, check your card and change it under **Change payment method** if
-needed.
+If an invoice is still unpaid on its due date, it shows as **overdue**, and we send a friendly
+payment reminder to the **Billing e-mail**. If it crossed with your payment, all is well.
 
-If the last attempt also fails, the workspace becomes read-only, and you get a payment reminder
-with a deadline. If nothing arrives by then, access is blocked. Your content is kept in any case
-and can be exported; as soon as the payment arrives, everything continues by itself. The details
-are under [Pricing and billing](/en/cloud/pricing-and-billing/).
+| When                                           | What happens                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| on the due date                                | The invoice becomes **overdue**; you get a payment reminder.                        |
+| 7 days after the due date, still unpaid        | The workspace becomes **Read-only**, and you get an overdue notice with a deadline. |
+| 14 days after the overdue notice, still unpaid | Access is blocked. Exporting still works.                                           |
+
+Your content is kept in any case and can be exported. As soon as the payment arrives, everything
+opens again by itself. An invoice we have cancelled is no longer owed. The details are under
+[Pricing and billing](/en/cloud/pricing-and-billing/).
 
 ## Correct billing details
 

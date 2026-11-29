@@ -1,6 +1,6 @@
 # Data Processing Agreement
 
-Version: 22 September 2026
+Version: 28 November 2026
 
 > Only the German version of this agreement is legally binding. This translation is provided for understanding.
 
@@ -35,9 +35,9 @@ The controller consents to the use of the following sub-processors:
 - netcup GmbH, Germany — hosting in data centres within the EU
 - Microsoft Ireland Operations Ltd., Ireland — sending e-mail
 - Odoo S.A., Belgium — accounting and invoicing
-- Stripe Payments Europe Ltd., Ireland — payment processing
+- Stripe Payments Europe Ltd., Ireland — payment processing when paying through the customer portal
 
-Odoo and Stripe receive only what an invoice and its collection require: company, billing address, VAT identification number, billing e-mail address and the quantities billed. They do not receive workshop content or the names of the controller’s members.
+Odoo receives only what an invoice and its payment require: company, billing address, VAT identification number, billing e-mail address and the quantities billed. Stripe receives only what an online payment requires: invoice number, amount and what the paying person enters in the payment form. Neither Odoo nor Stripe receives workshop content or the names of the controller’s members.
 
 The processor gives at least 30 days’ notice of intended changes; the controller may object for good cause.
 

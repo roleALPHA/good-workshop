@@ -1,6 +1,6 @@
 # General Terms and Conditions
 
-Version: 22 September 2026
+Version: 28 November 2026
 
 > Only the German version of these terms is legally binding. This translation is provided for understanding.
 
@@ -22,7 +22,7 @@ Version: 22 September 2026
 
 2. The first 14 days from that confirmation are free of charge (“trial period”).
 
-3. After the trial period has ended, continued active use of the Service requires a payment method on file. Without one, existing content can still be read and exported, but not changed.
+3. After the trial period has ended, the Service continues for a fee if the Customer has confirmed this within the Service. Without that confirmation, existing content can still be read and exported, but not changed; the confirmation can be given at any time.
 
 4. Where deviating conditions are agreed as part of an individual offer, those conditions take precedence over these terms.
 
@@ -58,13 +58,13 @@ Version: 22 September 2026
 
 ## 5. Payment
 
-1. Payment is made using the payment methods offered within the Service. We use a payment service provider to process payments; the payment method is entered on a page operated by that provider. We neither collect nor store payment details.
+1. We invoice monthly. The invoice is sent by e-mail and can be retrieved within the Service.
 
-2. The invoice states the day on which the amount will be collected using the payment method on file. At least two days lie between the invoice and the collection.
+2. Invoices are payable without deduction within 14 days of the invoice date. Payment is made by bank transfer or online through the customer portal the invoice links to within the Service; a payment service provider may be used there for online payments. We neither collect nor store payment details.
 
-3. If a payment fails, we may attempt it again and will inform the Customer.
+3. If an invoice has not been paid when due, we remind the Customer of it.
 
-4. If a due payment remains outstanding despite being due and despite corresponding information, we may first restrict use of the Service to read access. After an unsuccessful reminder, we may temporarily block access to the Service. Even during such a block, the Customer’s content remains exportable. The block ends as soon as the outstanding payment has been received.
+4. If payment is still outstanding one week after the due date, we may first restrict use of the Service to read access; at the same time, we send a payment reminder. After an unsuccessful reminder, we may temporarily block access to the Service. Even during such a block, the Customer’s content remains exportable. The block ends as soon as the outstanding payment has been received.
 
 5. In the event of late payment, the statutory default interest for business transactions applies (§ 456 UGB).
 

@@ -1,6 +1,6 @@
 # Allgemeine Geschäftsbedingungen
 
-Stand: 22. September 2026
+Stand: 28. November 2026
 
 ## 1. Geltungsbereich und Kundenkreis
 
@@ -20,7 +20,7 @@ Stand: 22. September 2026
 
 2. Die ersten 14 Tage ab der Bestätigung sind kostenlos („Testphase“).
 
-3. Nach Ablauf der Testphase ist die weitere aktive Nutzung des Dienstes nur mit einer hinterlegten Zahlungsmethode möglich. Ohne Zahlungsmethode können vorhandene Inhalte weiterhin gelesen und exportiert, jedoch nicht mehr verändert werden.
+3. Nach Ablauf der Testphase wird der Dienst kostenpflichtig fortgesetzt, wenn der Kunde dies im Dienst bestätigt hat. Ohne diese Bestätigung können vorhandene Inhalte weiterhin gelesen und exportiert, jedoch nicht mehr verändert werden; die Bestätigung kann jederzeit nachgeholt werden.
 
 4. Soweit im Rahmen eines individuellen Angebots abweichende Bedingungen vereinbart werden, gehen diese den Bestimmungen dieser AGB vor.
 
@@ -56,13 +56,13 @@ Stand: 22. September 2026
 
 ## 5. Zahlung
 
-1. Die Zahlung erfolgt über die jeweils im Dienst angebotenen Zahlungsmethoden. Für die Zahlungsabwicklung setzen wir einen Zahlungsdienstleister ein; die Zahlungsmethode wird auf einer von diesem betriebenen Seite hinterlegt. Zahlungsdaten werden von uns weder erhoben noch gespeichert.
+1. Wir rechnen monatlich per Rechnung ab. Die Rechnung wird per E-Mail versandt und ist im Dienst abrufbar.
 
-2. Die Rechnung nennt den Tag, an dem der Betrag über die hinterlegte Zahlungsmethode eingezogen wird. Zwischen Rechnung und Einzug liegen mindestens zwei Tage.
+2. Rechnungen sind innerhalb von 14 Tagen ab Rechnungsdatum ohne Abzug zur Zahlung fällig. Die Zahlung erfolgt per Überweisung oder online über das Kundenportal, auf das die Rechnung im Dienst verweist; für Online-Zahlungen kann dort ein Zahlungsdienstleister eingesetzt werden. Zahlungsdaten werden von uns weder erhoben noch gespeichert.
 
-3. Scheitert eine Zahlung, können wir den Zahlungsvorgang erneut durchführen und informieren den Kunden darüber.
+3. Ist eine Rechnung bei Fälligkeit nicht bezahlt, erinnern wir den Kunden daran.
 
-4. Bleibt eine fällige Zahlung trotz Fälligkeit und entsprechender Information aus, dürfen wir die Nutzung des Dienstes zunächst auf lesenden Zugriff beschränken. Nach erfolgloser Mahnung dürfen wir den Zugang zum Dienst vorübergehend sperren. Auch während einer solchen Sperre bleibt der Export der Inhalte des Kunden möglich. Die Sperre endet, sobald die offene Zahlung eingegangen ist.
+4. Bleibt die Zahlung auch eine Woche nach Fälligkeit aus, dürfen wir die Nutzung des Dienstes zunächst auf lesenden Zugriff beschränken; zugleich mahnen wir die Zahlung an. Nach erfolgloser Mahnung dürfen wir den Zugang zum Dienst vorübergehend sperren. Auch während einer solchen Sperre bleibt der Export der Inhalte des Kunden möglich. Die Sperre endet, sobald die offene Zahlung eingegangen ist.
 
 5. Bei Zahlungsverzug gelten die gesetzlichen Verzugszinsen für Unternehmergeschäfte (§ 456 UGB).
 
