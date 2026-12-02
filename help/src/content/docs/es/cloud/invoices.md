@@ -40,14 +40,26 @@ Hay dos maneras:
 
 - **Por transferencia** a la cuenta que figura en la factura, con el número de factura como
   concepto.
-- **En línea:** en **Facturas**, haz clic en **Pagar ahora** junto a la factura pendiente. Se
-  abre la página de pago de esa factura, donde pagas, por ejemplo, con tarjeta, PayPal o
-  domiciliación SEPA. Stripe tramita el pago. Una domiciliación tarda unos días hábiles bancarios
-  en contar como pagada.
+- **En línea:** en **Facturas**, haz clic en **Pagar ahora** junto a la factura pendiente. En
+  una pestaña nueva se abre la página de pago de esa factura, en el portal de clientes de nuestra
+  contabilidad en `rolealpha.odoo.com`. No necesitas una cuenta allí. Según tu país, pagas con
+  tarjeta, PayPal, Klarna o domiciliación SEPA; Stripe tramita el pago.
 
-GoodWorkshop nunca ve ni guarda datos de pago. Unos diez minutos después de que se contabilice
-el pago, la factura aparece como **pagada**. Una transferencia solo cuenta cuando ha llegado y
-se ha asignado a la factura.
+En ambos casos, la beneficiaria es roleALPHA GmbH, que opera GoodWorkshop; así figura también en
+la factura. GoodWorkshop nunca ve ni guarda datos de pago.
+
+Unos diez minutos después de que se contabilice el pago, la factura aparece como **pagada**.
+Cuánto tarda la contabilización depende de la forma de pago:
+
+- **Tarjeta y PayPal:** al momento.
+- **Domiciliación SEPA:** unos días hábiles bancarios. Hasta entonces, la factura sigue
+  **pendiente**.
+- **Transferencia:** cuando ha llegado y se ha asignado a la factura.
+
+:::tip
+Si una factura ya está vencida, págala con tarjeta o PayPal: queda saldada en pocos minutos y un
+espacio de trabajo en solo lectura sigue funcionando por sí solo.
+:::
 
 ## Descargar una factura
 

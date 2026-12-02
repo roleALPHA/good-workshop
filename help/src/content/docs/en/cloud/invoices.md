@@ -40,14 +40,25 @@ There are two ways:
 
 - **By bank transfer** to the account named on the invoice, with the invoice number as the
   payment reference.
-- **Online:** under **Invoices**, click **Pay now** next to the open invoice. This opens the
-  payment page for that one invoice, where you pay by card, PayPal or SEPA direct debit, for
-  example. Stripe processes the payment. A direct debit takes a few banking days before it counts
-  as paid.
+- **Online:** under **Invoices**, click **Pay now** next to the open invoice. A new tab opens
+  the payment page for that one invoice, in our accounting system's customer portal at
+  `rolealpha.odoo.com`. You don't need an account there. Depending on your country, you pay by
+  card, PayPal, Klarna or SEPA direct debit; Stripe processes the payment.
 
-GoodWorkshop never sees or stores payment details. About ten minutes after the payment has been
-booked, the invoice shows as **paid**. A bank transfer only counts once it has arrived and been
-matched to the invoice.
+Either way, the payee is roleALPHA GmbH, which runs GoodWorkshop; the invoice says so too.
+GoodWorkshop itself never sees or stores payment details.
+
+About ten minutes after the payment has been booked, the invoice shows as **paid**. How long
+booking takes depends on how you pay:
+
+- **Card and PayPal:** right away.
+- **SEPA direct debit:** a few banking days. Until then the invoice stays **open**.
+- **Bank transfer:** once it has arrived and been matched to the invoice.
+
+:::tip
+If an invoice is already overdue, pay it by card or PayPal: it is settled within minutes, and a
+read-only workspace carries on by itself.
+:::
 
 ## Download an invoice
 
