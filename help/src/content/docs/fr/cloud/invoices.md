@@ -40,13 +40,26 @@ Tu as deux possibilités :
 
 - **Par virement** sur le compte indiqué sur la facture, avec le numéro de facture en référence.
 - **En ligne :** sous **Factures**, clique sur **Payer maintenant** à côté de la facture à
-  payer. La page de paiement de cette facture s'ouvre ; tu y paies par exemple par carte, PayPal
-  ou prélèvement SEPA. Le paiement est traité par Stripe. Un prélèvement met quelques jours
-  ouvrés bancaires avant de compter comme payé.
+  payer. Un nouvel onglet ouvre la page de paiement de cette facture, dans le portail client de
+  notre comptabilité sur `rolealpha.odoo.com`. Tu n'as pas besoin d'y avoir un compte. Selon ton
+  pays, tu paies par carte, PayPal, Klarna ou prélèvement SEPA ; le paiement est traité par
+  Stripe.
 
-GoodWorkshop ne voit ni n'enregistre jamais de données de paiement. Environ dix minutes après la
-comptabilisation du paiement, la facture passe à **payée**. Un virement ne compte qu'une fois
-arrivé et rapproché de la facture.
+Dans les deux cas, le bénéficiaire est roleALPHA GmbH, qui exploite GoodWorkshop ; la facture
+l'indique aussi. GoodWorkshop lui-même ne voit ni n'enregistre jamais de données de paiement.
+
+Environ dix minutes après la comptabilisation du paiement, la facture passe à **payée**. Le délai
+de comptabilisation dépend du mode de paiement :
+
+- **Carte et PayPal :** immédiatement.
+- **Prélèvement SEPA :** quelques jours ouvrés bancaires. D'ici là, la facture reste
+  **à payer**.
+- **Virement :** une fois arrivé et rapproché de la facture.
+
+:::tip
+Si une facture est déjà en retard, paie-la par carte ou PayPal : elle est réglée en quelques
+minutes, et un espace de travail en lecture seule repart tout seul.
+:::
 
 ## Télécharger une facture
 

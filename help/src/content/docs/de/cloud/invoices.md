@@ -41,14 +41,26 @@ Du hast zwei Wege:
 
 - **Per Überweisung** auf das Konto, das auf der Rechnung steht, mit der Rechnungsnummer als
   Verwendungszweck.
-- **Online:** Klick unter **Rechnungen** neben der offenen Rechnung auf **Jetzt bezahlen**. Es
-  öffnet sich die Zahlungsseite für genau diese Rechnung; dort zahlst du zum Beispiel mit Karte,
-  PayPal oder SEPA-Lastschrift. Die Zahlung wickelt Stripe ab. Eine Lastschrift braucht einige
-  Bankarbeitstage, bis sie als bezahlt gilt.
+- **Online:** Klick unter **Rechnungen** neben der offenen Rechnung auf **Jetzt bezahlen**. In
+  einem neuen Tab öffnet sich die Zahlungsseite für genau diese Rechnung, im Kundenportal unserer
+  Buchhaltung unter `rolealpha.odoo.com`. Ein Konto brauchst du dort nicht. Je nach Land zahlst
+  du mit Karte, PayPal, Klarna oder SEPA-Lastschrift; die Zahlung wickelt Stripe ab.
 
-GoodWorkshop sieht und speichert dabei nie Zahlungsdaten. Etwa zehn Minuten, nachdem die Zahlung
-verbucht ist, steht die Rechnung auf **bezahlt**. Eine Überweisung zählt erst, wenn sie bei uns
-eingegangen und der Rechnung zugeordnet ist.
+Empfängerin ist in beiden Fällen die roleALPHA GmbH, die GoodWorkshop betreibt; so steht es auch
+auf der Rechnung. GoodWorkshop selbst sieht und speichert nie Zahlungsdaten.
+
+Etwa zehn Minuten, nachdem die Zahlung verbucht ist, steht die Rechnung auf **bezahlt**. Wie
+lange das Verbuchen dauert, hängt vom Weg ab:
+
+- **Karte und PayPal:** sofort.
+- **SEPA-Lastschrift:** einige Bankarbeitstage. Bis dahin steht die Rechnung weiter auf
+  **offen**.
+- **Überweisung:** sobald sie bei uns eingegangen und der Rechnung zugeordnet ist.
+
+:::tip
+Ist eine Rechnung schon überfällig, zahl sie am besten mit Karte oder PayPal: Dann ist sie in
+wenigen Minuten erledigt, und ein schreibgeschützter Workspace läuft von selbst weiter.
+:::
 
 ## Eine Rechnung herunterladen
 
